@@ -7,7 +7,8 @@ import KontakPage from './content';
 export const metadata: Metadata = constructMetadata({
   title: 'Hubungi Kami: Sekretariat & Kontak',
   description:
-    'Hubungi YIMI: alamat sekretariat, WhatsApp, dan email untuk donasi, pendaftaran TK Islam, dan kerja sama dakwah di Cikampek, Karawang.',
+    'Hubungi Sekretariat Yayasan YIMI di Perum Bumi Cikampek Baru, Jatisari, Karawang: WhatsApp, email, peta lokasi, dan formulir pesan resmi.',
+  image: '/images/banners/kontak.webp',
   canonical: '/kontak',
 });
 

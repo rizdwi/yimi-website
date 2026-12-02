@@ -12,7 +12,8 @@ export const revalidate = 60;
 export const metadata: Metadata = constructMetadata({
   title: 'Tempat Kajian Sunnah Karawang & Cikampek',
   description:
-    'Tempat kajian Sunnah di Karawang & Cikampek: jadwal kajian Islam rutin Yayasan YIMI (aqidah, fiqih ibadah, dan adab di atas sunnah sesuai pemahaman salafus shalih). Gratis & umum.',
+    'Jadwal kajian sunnah rutin Yayasan YIMI di Karawang & Cikampek: pembahasan aqidah, fiqih ibadah, dan adab sesuai pemahaman Salafus Shalih. Gratis.',
+  image: '/images/banners/kajian.webp',
   canonical: '/program/kajian',
 });
 

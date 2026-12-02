@@ -26,7 +26,8 @@ export const revalidate = 60;
 export const metadata: Metadata = constructMetadata({
   title: 'Yayasan Insan Muslim Istiqomah | Yayasan Islam Karawang',
   description:
-    'Yayasan Insan Muslim Istiqomah (YIMI): yayasan dakwah Islam bermanhaj Salafus Shalih di Karawang & Cikampek. Pusat kajian sunnah, TK Islam Karawang, dan wakaf pembebasan lahan.',
+    'Yayasan Insan Muslim Istiqomah (YIMI) di Karawang & Cikampek: kajian sunnah rutin, TK Islam, Jumat Berkah, dan wakaf lahan bermanhaj Salafus Shalih.',
+  image: '/images/og-default.jpg',
   canonical: '/',
 });
 

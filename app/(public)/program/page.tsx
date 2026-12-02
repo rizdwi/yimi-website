@@ -9,7 +9,8 @@ export const revalidate = 60;
 export const metadata: Metadata = constructMetadata({
   title: 'Program Dakwah & Pendidikan',
   description:
-    'Program YIMI Cikampek Karawang: TK Islam, kajian sunnah rutin, Jumat Berkah, dan wakaf pembebasan lahan untuk dakwah.',
+    'Program dakwah, pendidikan, dan sosial Yayasan YIMI Karawang: TK Islam Cikampek, kajian sunnah rutin, Jumat Berkah, dan wakaf pembebasan lahan.',
+  image: '/images/banners/program.webp',
   canonical: '/program',
 });
 

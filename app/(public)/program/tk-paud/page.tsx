@@ -8,7 +8,8 @@ import TkPaudPage from './content';
 export const metadata: Metadata = constructMetadata({
   title: 'TK Islam Karawang & PAUD Cikampek',
   description:
-    'TK Islam Karawang & Cikampek — TK Islam Insan Muslim Istiqomah (YIMI): kurikulum tauhid, hafalan Al-Qur’an & hadits, adab islami anak usia dini, dan lingkungan belajar sunnah terjangkau.',
+    'TK Islam Insan Muslim Istiqomah (YIMI) Karawang & Cikampek: kurikulum tauhid, hafalan Al-Quran & hadits, adab islami anak usia dini, biaya terjangkau.',
+  image: '/images/banners/tk-paud.webp',
   canonical: '/program/tk-paud',
 });
 

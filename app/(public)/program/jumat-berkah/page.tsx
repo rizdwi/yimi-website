@@ -7,7 +7,8 @@ import JumatBerkahPage from './content';
 export const metadata: Metadata = constructMetadata({
   title: 'Jumat Berkah: Berbagi Kebaikan & Sedekah Makanan',
   description:
-    'Program Jumat Berkah YIMI: berbagi makanan setiap Jumat di Cikampek, Karawang. Salurkan infaq Anda untuk sesama.',
+    'Program Sedekah Jumat Berkah Yayasan YIMI: berbagi makanan bergizi rutin setiap Jumat bagi dhuafa dan anak yatim di Cikampek, Karawang.',
+  image: '/images/banners/jumat-berkah.webp',
   canonical: '/program/jumat-berkah',
 });
 

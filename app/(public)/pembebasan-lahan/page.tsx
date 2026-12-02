@@ -7,7 +7,8 @@ import { FaqJsonLd } from '@/components/seo/FaqJsonLd';
 export const metadata: Metadata = constructMetadata({
   title: 'Wakaf Pembebasan Lahan Karawang',
   description:
-    'Program wakaf Karawang pembebasan lahan 840 m² untuk Masjid Jami’ dan TK Islam YIMI di Cikampek & Jatisari. Pahala jariyah abadi untuk Anda dan keluarga.',
+    'Program wakaf pembebasan lahan 840 m² Masjid Jami’ & TK Islam YIMI di Jatisari, Karawang. Salurkan wakaf tanah mulai Rp 50.000 via BSI resmi.',
+  image: '/images/banners/pembebasan-lahan.webp',
   canonical: '/pembebasan-lahan',
 });
 

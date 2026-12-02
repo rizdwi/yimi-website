@@ -2,7 +2,7 @@
   "namaLengkap": "Yayasan Insan Muslim Istiqomah",
   "singkatan": "YIMI",
   "tagline": "Dakwah di Atas Sunnah Sesuai Pemahaman Salafus Shalih",
-  "deskripsi": "Yayasan dakwah dan pendidikan Islam yang mengajak kaum muslimin kepada pemurnian aqidah dan ibadah berlandaskan Al-Qur'an dan As-Sunnah sesuai pemahaman Salafus Shalih.",
+  "deskripsi": "Yayasan Insan Muslim Istiqomah (YIMI) di Karawang & Cikampek: kajian sunnah rutin, TK Islam, Jumat Berkah, dan wakaf lahan bermanhaj Salafus Shalih.",
   "kontak": {
     "whatsapp": "+62 81219362077",
     "whatsappFormatted": "+62 812-1936-2077",
@@ -16,16 +16,16 @@
     "noRekening": "7182045556",
     "atasNama": "Yayasan Insan Muslim Istiqomah",
     "kodeBank": "451",
-    "qrisImage": "/images/qris-yimi.svg",
-    "qrisString": "[TBD: string QRIS statis yayasan — hasil pindaian stiker/kartu QRIS resmi, diawali 00020101]",
+    "qrisImage": "",
+    "qrisString": "",
     "catatan": "Tambahkan kode unik 01 untuk Pembebasan Lahan atau cantumkan berita transfer.",
     "waTemplateLahan": "Bismillah, saya ingin konfirmasi donasi Pembebasan Lahan YIMI.\nNama: [Nama Donatur]\nNominal: Rp [Nominal]\nTanggal Transfer: [Tanggal]\nBukti transfer terlampir. Jazakumullahu khairan.",
     "waTemplateUmum": "Bismillah, saya ingin konfirmasi donasi program YIMI.\nNama: [Nama Donatur]\nProgram: [Pilihan Program]\nNominal: Rp [Nominal]\nBukti transfer terlampir. Jazakumullahu khairan."
   },
   "sosmed": {
-    "instagram": "https://www.instagram.com/insanulmuslim",
-    "youtube": "https://youtube.com/@yimiofficial",
-    "facebook": "https://facebook.com/yimi.official",
-    "telegram": "https://t.me/yimidakwah"
+    "instagram": "https://www.instagram.com/yayasaninsanmuslimistiqamah",
+    "youtube": "",
+    "facebook": "",
+    "telegram": ""
   }
 }

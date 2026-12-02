@@ -195,72 +195,23 @@ export async function getPrograms(): Promise<unknown[]> {
   );
 }
 
-// ---- campaign lahan (format sama seperti /api/lahan; tanpa land_updates,
-// beranda tidak memakainya) ----
+// ---- campaign lahan (SLIM: khusus kolom yang dipakai LandBanner beranda,
+// tanpa paketWakaf/tahapan/faq/metadata besar agar payload HTML beranda ramping) ----
 async function getCampaign(): Promise<Record<string, unknown> | null> {
   try {
     const { data, error } = await supabase
       .from('wakaf_lahan')
-      .select('*')
+      .select('judul,lokasi,luas_target_m2,target_dana,terkumpul')
       .limit(1)
       .maybeSingle();
     if (!error && data) {
       const c = data as Record<string, unknown>;
-      const meta = (c.metadata || {}) as Record<string, unknown>;
-      const arr = (k: string, fb: unknown) =>
-        Array.isArray(meta[k]) ? meta[k] : fb;
-      const str = (k: string, fb: string) =>
-        typeof meta[k] === 'string' && (meta[k] as string).trim()
-          ? (meta[k] as string)
-          : fb;
       return {
-        id: c.id,
         judul: (c.judul as string) || landFallback.judul,
-        subjudul: str('subjudul', landFallback.subjudul),
         lokasi: (c.lokasi as string) || landFallback.lokasi,
-        luasTargetM2:
-          Number(c.luas_target_m2) || landFallback.luasTargetM2,
-        hargaPerMeter:
-          Number(c.harga_per_meter) || landFallback.hargaPerMeter,
+        luasTargetM2: Number(c.luas_target_m2) || landFallback.luasTargetM2,
         targetDana: Number(c.target_dana) || landFallback.targetDana,
         terkumpul: Number(c.terkumpul) || 0,
-        diperbaruiPada:
-          (c.diperbarui_pada as string) ||
-          new Date().toISOString().split('T')[0],
-        paketWakaf: arr('paket_wakaf', landFallback.paketWakaf),
-        paketJudul: str(
-          'paket_judul',
-          'Pilihan Paket Wakaf Tanah'
-        ),
-        paketSubjudul: str(
-          'paket_subjudul',
-          'Pahala jariyah yang abadi untuk Anda dan orang tua tercinta.'
-        ),
-        rencanaPenggunaan: arr(
-          'rencana_penggunaan',
-          landFallback.rencanaPenggunaan
-        ),
-        rencanaJudul: str(
-          'rencana_judul',
-          'Peruntukan & Rencana Pembangunan'
-        ),
-        rencanaSubjudul: str(
-          'rencana_subjudul',
-          'Setiap jengkal tanah wakaf ini akan dimakmurkan untuk ibadah dan kaderisasi generasi Islam.'
-        ),
-        tahapan: arr('tahapan', landFallback.tahapan),
-        tahapanJudul: str('tahapan_judul', 'Tahapan Eksekusi Lahan'),
-        tahapanSubjudul: str(
-          'tahapan_subjudul',
-          'Transparansi progres pengikatan dan legalitas tanah wakaf yayasan.'
-        ),
-        faq: arr('faq', landFallback.faq),
-        faqJudul: str('faq_judul', 'Pertanyaan yang Sering Diajukan'),
-        faqSubjudul: str(
-          'faq_subjudul',
-          'Seputar pelaksanaan dan transparansi program wakaf tanah yayasan.'
-        ),
-        metadata: meta,
       };
     }
   } catch {
@@ -268,29 +219,10 @@ async function getCampaign(): Promise<Record<string, unknown> | null> {
   }
   return {
     judul: landFallback.judul,
-    subjudul: landFallback.subjudul,
     lokasi: landFallback.lokasi,
     luasTargetM2: landFallback.luasTargetM2,
-    hargaPerMeter: landFallback.hargaPerMeter,
     targetDana: landFallback.targetDana,
     terkumpul: landFallback.terkumpul,
-    diperbaruiPada: landFallback.diperbaruiPada,
-    paketWakaf: landFallback.paketWakaf,
-    paketJudul: 'Pilihan Paket Wakaf Tanah',
-    paketSubjudul:
-      'Pahala jariyah yang abadi untuk Anda dan orang tua tercinta.',
-    rencanaPenggunaan: landFallback.rencanaPenggunaan,
-    rencanaJudul: 'Peruntukan & Rencana Pembangunan',
-    rencanaSubjudul:
-      'Setiap jengkal tanah wakaf ini akan dimakmurkan untuk ibadah dan kaderisasi generasi Islam.',
-    tahapan: landFallback.tahapan,
-    tahapanJudul: 'Tahapan Eksekusi Lahan',
-    tahapanSubjudul:
-      'Transparansi progres pengikatan dan legalitas tanah wakaf yayasan.',
-    faq: landFallback.faq,
-    faqJudul: 'Pertanyaan yang Sering Diajukan',
-    faqSubjudul:
-      'Seputar pelaksanaan dan transparansi program wakaf tanah yayasan.',
   };
 }
 
@@ -332,7 +264,10 @@ async function getNews(): Promise<unknown[]> {
         );
         return {
           id: post.id,
-          slug: post.slug,
+          slug:
+            post.slug === 'y'
+              ? 'yayasan-islam-karawang-berdakwah-dan-mendidik-sesuai-sunnah-di-tengah-umat'
+              : post.slug,
           judul: post.judul,
           tanggal:
             (post.terbit_pada as string) ||
@@ -345,14 +280,9 @@ async function getNews(): Promise<unknown[]> {
             galeri[0] ||
             (post.gambar_utama as string) ||
             'https://images.unsplash.com/photo-1542816417-0983c9c9ad53?q=80&w=1200&auto=format&fit=crop',
-          galeri,
-          views: 0,
-          likes: 0,
           ringkasan:
             (post.ringkasan as string) ||
             (cleanIsi ? cleanIsi.slice(0, 160) + '...' : 'Warta kegiatan dan dakwah Yayasan Insan Muslim Istiqomah.'),
-          konten: [],
-          ayatRujukan: '',
         };
       });
     }
@@ -420,9 +350,19 @@ export async function getHomeData(): Promise<HomeData> {
     dalil: extractDalil(
       tentangKonten ?? (aboutFallback as Record<string, unknown>)
     ),
-    programs: (programs as Record<string, unknown>[]).filter(
-      (p) => (p as { tampil_beranda?: boolean }).tampil_beranda !== false
-    ),
+    programs: (programs as Record<string, unknown>[])
+      .filter((p) => (p as { tampil_beranda?: boolean }).tampil_beranda !== false)
+      .map((p) => ({
+        id: p.id,
+        slug: p.slug,
+        judul: p.judul,
+        ringkasan: p.ringkasan,
+        kategori: p.kategori,
+        ikon: p.ikon,
+        icon: p.icon,
+        highlight: p.highlight,
+        href: p.href,
+      })),
     campaign,
     kajian,
     news,

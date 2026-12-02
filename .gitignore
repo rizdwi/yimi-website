@@ -37,8 +37,9 @@ yarn-error.log*
 # vercel
 .vercel
 
+# local audit scratch
+yimi.my.id-audit/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
-
-.vercel

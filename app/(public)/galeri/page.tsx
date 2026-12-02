@@ -9,7 +9,8 @@ export const revalidate = 60;
 export const metadata: Metadata = constructMetadata({
   title: 'Galeri Kegiatan',
   description:
-    'Dokumentasi kegiatan dakwah, kajian, dan program sosial Yayasan Insan Muslim Istiqomah (YIMI) di Cikampek, Karawang.',
+    'Dokumentasi galeri kegiatan dakwah sunnah, belajar santri TK Islam, dan program sosial Yayasan Insan Muslim Istiqomah di Karawang.',
+  image: '/images/banners/galeri.webp',
   canonical: '/galeri',
 });
 

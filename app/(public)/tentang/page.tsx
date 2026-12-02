@@ -16,7 +16,8 @@ export const revalidate = 60;
 export const metadata: Metadata = constructMetadata({
   title: 'Profil & Legalitas Yayasan Islam Karawang',
   description:
-    'Profil resmi Yayasan Islam Karawang — Insan Muslim Istiqomah (YIMI): visi, misi dakwah sunnah salaf, susunan pengurus, legalitas SK Kemenkumham, dan kantor sekretariat di Cikampek.',
+    'Profil resmi Yayasan Insan Muslim Istiqomah (YIMI) Karawang: visi, misi dakwah sunnah, legalitas Kemenkumham, pengurus, dan sekretariat di Jatisari.',
+  image: '/images/banners/tentang.webp',
   canonical: '/tentang',
 });
 

@@ -7,7 +7,8 @@ import DonasiPage from './content';
 export const metadata: Metadata = constructMetadata({
   title: 'Donasi, Infaq & Wakaf Resmi',
   description:
-    'Salurkan donasi, infaq, dan wakaf melalui Yayasan Insan Muslim Istiqomah (YIMI), amanah untuk dakwah sunnah di Cikampek, Karawang.',
+    'Salurkan donasi, infaq, dan wakaf resmi Yayasan YIMI Karawang melalui Bank BSI 7182045556 lengkap dengan konfirmasi online dan kuitansi digital.',
+  image: '/images/banners/donasi.webp',
   canonical: '/donasi',
 });
 

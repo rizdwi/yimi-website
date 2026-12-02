@@ -6,7 +6,8 @@ import KuitansiContent from './content';
 export const metadata: Metadata = constructMetadata({
   title: 'Kuitansi Digital & Sertifikat Wakaf',
   description:
-    'Verifikasi bukti tanda terima donasi, infaq, dan sertifikat wakaf resmi Yayasan Insan Muslim Istiqomah (YIMI).',
+    'Cek keaslian dan cetak tanda terima kuitansi donasi serta e-sertifikat wakaf resmi Yayasan Insan Muslim Istiqomah (YIMI).',
+  image: '/images/banners/donasi.webp',
   canonical: '/kuitansi',
 });
 

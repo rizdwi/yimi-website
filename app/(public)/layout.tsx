@@ -39,91 +39,111 @@ const geoYayasan = {
 
 const mapsUrl = 'https://maps.google.com/maps?q=-6.3874379,107.510405';
 
+function buildVerifiedSameAs(
+  sosmed?: Partial<Record<'instagram' | 'facebook' | 'telegram' | 'youtube', string>> | null
+): string[] {
+  const candidates = [
+    sosmed?.instagram,
+    sosmed?.facebook,
+    sosmed?.telegram,
+    sosmed?.youtube,
+    siteData.sosmed.instagram,
+  ];
+  const valid = new Set<string>();
+  for (const raw of candidates) {
+    if (typeof raw !== 'string') continue;
+    const trimmed = raw.trim();
+    if (!trimmed || trimmed === '-' || !/^https:\/\/[^\s]+$/i.test(trimmed)) continue;
+    valid.add(trimmed);
+  }
+  return Array.from(valid);
+}
+
 // Entitas organisasi untuk halaman publik (schema WebSite dipasang khusus
 // di homepage app/(public)/page.tsx sesuai panduan Google Site Names).
-const organizationJsonLd = {
-  '@context': 'https://schema.org',
-  '@graph': [
-    {
-      '@type': ['NGO', 'Place', 'LocalBusiness'],
-      '@id': `${baseUrl}/#yayasan`,
-      name: siteData.namaLengkap,
-      alternateName: siteData.singkatan,
-      url: `${baseUrl}/`,
-      logo: {
-        '@type': 'ImageObject',
-        url: `${baseUrl}/icon.png`,
-        width: 512,
-        height: 512,
-      },
-      image: `${baseUrl}/images/og-default.jpg`,
-      slogan: siteData.tagline,
-      description: siteData.deskripsi,
-      email: siteData.kontak.email,
-      telephone: siteData.kontak.whatsapp.replace(/[^+\d]/g, ''),
-      priceRange: 'Infaq / Sukarela',
-      currenciesAccepted: 'IDR',
-      paymentAccepted: 'Bank Transfer',
-      openingHoursSpecification: [
-        {
-          '@type': 'OpeningHoursSpecification',
-          dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
-          opens: '08:00',
-          closes: '17:00',
+function buildOrganizationJsonLd(settings: Partial<SiteSettings> | null) {
+  const sameAs = buildVerifiedSameAs(settings?.sosmed);
+  const phone = (settings?.whatsapp || siteData.kontak.whatsapp).replace(/[^+\d]/g, '');
+  const email = settings?.email || siteData.kontak.email;
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': ['NGO', 'Place', 'LocalBusiness'],
+        '@id': `${baseUrl}/#yayasan`,
+        name: settings?.nama_lengkap || siteData.namaLengkap,
+        alternateName: settings?.singkatan || siteData.singkatan,
+        url: `${baseUrl}/`,
+        logo: {
+          '@type': 'ImageObject',
+          url: `${baseUrl}/icon.png`,
+          width: 512,
+          height: 512,
         },
-      ],
-      address: alamatYayasan,
-      geo: geoYayasan,
-      hasMap: mapsUrl,
-      areaServed: [
-        { '@type': 'City', name: 'Cikampek' },
-        { '@type': 'City', name: 'Karawang' },
-        { '@type': 'City', name: 'Jatisari' },
-        { '@type': 'City', name: 'Cilamaya' },
-        { '@type': 'AdministrativeArea', name: 'Jawa Barat' },
-      ],
-      contactPoint: {
-        '@type': 'ContactPoint',
-        telephone: siteData.kontak.whatsapp.replace(/[^+\d]/g, ''),
-        contactType: 'customer service',
-        areaServed: 'ID',
-        availableLanguage: ['Indonesian', 'Arabic'],
+        image: `${baseUrl}/images/og-default.jpg`,
+        slogan: settings?.tagline || siteData.tagline,
+        description: siteData.deskripsi,
+        email,
+        telephone: phone,
+        priceRange: 'Infaq / Sukarela',
+        currenciesAccepted: 'IDR',
+        paymentAccepted: 'Bank Transfer',
+        openingHoursSpecification: [
+          {
+            '@type': 'OpeningHoursSpecification',
+            dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+            opens: '08:00',
+            closes: '17:00',
+          },
+        ],
+        address: alamatYayasan,
+        geo: geoYayasan,
+        hasMap: mapsUrl,
+        areaServed: [
+          { '@type': 'City', name: 'Cikampek' },
+          { '@type': 'City', name: 'Karawang' },
+          { '@type': 'City', name: 'Jatisari' },
+          { '@type': 'City', name: 'Cilamaya' },
+          { '@type': 'AdministrativeArea', name: 'Jawa Barat' },
+        ],
+        contactPoint: {
+          '@type': 'ContactPoint',
+          telephone: phone,
+          contactType: 'customer service',
+          areaServed: 'ID',
+          availableLanguage: ['Indonesian', 'Arabic'],
+        },
+        ...(sameAs.length > 0 ? { sameAs } : {}),
       },
-      sameAs: [
-        siteData.sosmed.instagram,
-        'https://www.instagram.com/yayasaninsanmuslimistiqamah',
-        siteData.sosmed.facebook,
-        siteData.sosmed.telegram,
-        siteData.sosmed.youtube,
-      ],
-    },
-    {
-      '@type': 'EducationalOrganization',
-      '@id': `${baseUrl}/program/tk-paud#sekolah`,
-      name: 'TK Islam Insan Muslim Istiqomah',
-      url: `${baseUrl}/program/tk-paud`,
-      logo: {
-        '@type': 'ImageObject',
-        url: `${baseUrl}/icon.png`,
-        width: 512,
-        height: 512,
+      {
+        '@type': 'EducationalOrganization',
+        '@id': `${baseUrl}/program/tk-paud#sekolah`,
+        name: 'TK Islam Insan Muslim Istiqomah',
+        url: `${baseUrl}/program/tk-paud`,
+        logo: {
+          '@type': 'ImageObject',
+          url: `${baseUrl}/icon.png`,
+          width: 512,
+          height: 512,
+        },
+        image: `${baseUrl}/images/banners/tk-paud.webp`,
+        description:
+          'TK Islam di Cikampek, Karawang: pendidikan anak usia dini dengan kurikulum tauhid, hafalan Al-Quran, dan adab islami.',
+        parentOrganization: { '@id': `${baseUrl}/#yayasan` },
+        address: alamatYayasan,
+        geo: geoYayasan,
+        hasMap: mapsUrl,
+        areaServed: [
+          { '@type': 'City', name: 'Cikampek' },
+          { '@type': 'City', name: 'Karawang' },
+          { '@type': 'City', name: 'Jatisari' },
+          { '@type': 'City', name: 'Cilamaya' },
+        ],
       },
-      image: `${baseUrl}/images/banners/tk-paud.webp`,
-      description:
-        'TK Islam di Cikampek, Karawang: pendidikan anak usia dini dengan kurikulum dan adab islami.',
-      parentOrganization: { '@id': `${baseUrl}/#yayasan` },
-      address: alamatYayasan,
-      geo: geoYayasan,
-      hasMap: mapsUrl,
-      areaServed: [
-        { '@type': 'City', name: 'Cikampek' },
-        { '@type': 'City', name: 'Karawang' },
-        { '@type': 'City', name: 'Jatisari' },
-        { '@type': 'City', name: 'Cilamaya' },
-      ],
-    },
-  ],
-};
+    ],
+  };
+}
 
 export default async function PublicLayout({
   children,
@@ -146,6 +166,8 @@ export default async function PublicLayout({
   } catch (err) {
     console.error('Failed to load initial site settings:', err);
   }
+
+  const organizationJsonLd = buildOrganizationJsonLd(initialSettings);
 
   // URL logo untuk preload: SAMA PERSIS dengan logika logoUrl di
   // SiteSettingsContext (logo_yayasan -> foto_yayasan -> SVG fallback).

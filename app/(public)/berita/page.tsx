@@ -11,7 +11,8 @@ export const revalidate = 60;
 export const metadata: Metadata = constructMetadata({
   title: 'Warta & Artikel Dakwah',
   description:
-    'Kabar kegiatan, kajian, dan artikel dakwah Yayasan Insan Muslim Istiqomah (YIMI) di Cikampek, Karawang — di atas sunnah sesuai pemahaman salafus shalih.',
+    'Warta kegiatan, jadwal dakwah, dokumentasi santri TK Islam, dan artikel ilmiah bermanhaj Salafus Shalih dari Yayasan YIMI Karawang & Cikampek.',
+  image: '/images/banners/berita.webp',
   canonical: '/berita',
 });
 
