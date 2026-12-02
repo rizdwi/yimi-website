@@ -1,5 +1,9 @@
 import { NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
+import {
+  PUBLIC_SITE_SETTINGS_SELECT,
+  sanitizePublicSosmed,
+  supabase,
+} from '@/lib/supabase';
 import siteFallback from '@/content/site.json';
 
 export const dynamic = 'force-dynamic';
@@ -16,7 +20,7 @@ export async function GET() {
   try {
     const { data, error } = await supabase
       .from('site_settings')
-      .select('*')
+      .select(PUBLIC_SITE_SETTINGS_SELECT)
       .limit(1)
       .maybeSingle();
 
@@ -38,9 +42,6 @@ export async function GET() {
             bank_1_nama: siteFallback.donasi.bank,
             bank_1_rekening: siteFallback.donasi.noRekening,
             bank_1_an: siteFallback.donasi.atasNama,
-            bank_2_nama: siteFallback.donasi.rekeningLain.bank,
-            bank_2_rekening: siteFallback.donasi.rekeningLain.noRekening,
-            bank_2_an: siteFallback.donasi.rekeningLain.atasNama,
             qris_image: '',
           },
         },
@@ -48,13 +49,27 @@ export async function GET() {
       );
     }
 
-    // Prioritaskan logo_yayasan, fallback ke foto_yayasan atau logo lokal
+    // Prioritaskan logo_yayasan, fallback ke foto_yayasan atau logo lokal.
+    // Hanya kembalikan field publik dari allowlist (tanpa token Telegram / updated_by).
     const activeLogo = data.logo_yayasan || data.foto_yayasan || '/logo/logo-yimi.svg';
 
     return NextResponse.json(
       {
         settings: {
-          ...data,
+          id: data.id,
+          nama_lengkap: data.nama_lengkap,
+          singkatan: data.singkatan,
+          tagline: data.tagline,
+          whatsapp: data.whatsapp,
+          email: data.email,
+          alamat: data.alamat,
+          maps_embed: data.maps_embed,
+          jam_operasional: data.jam_operasional,
+          bank_1_nama: data.bank_1_nama,
+          bank_1_rekening: data.bank_1_rekening,
+          bank_1_an: data.bank_1_an,
+          qris_image: data.qris_image,
+          sosmed: sanitizePublicSosmed(data.sosmed),
           logo_yayasan: activeLogo,
           foto_yayasan: activeLogo,
         },

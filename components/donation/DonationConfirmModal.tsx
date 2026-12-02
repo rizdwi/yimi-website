@@ -8,11 +8,8 @@ import {
   Check,
   Copy,
   AlertCircle,
-  ShieldCheck,
-  Building2,
   FileText,
   MessageCircle,
-  Sparkles,
   ArrowRight,
 } from 'lucide-react';
 import { formatRupiah } from '@/lib/format';
@@ -518,11 +515,7 @@ export function DonationConfirmModal({
                       onChange={(e) => setBankTujuan(e.target.value)}
                       className="w-full px-3.5 py-2.5 rounded-2xl bg-neutral-50 border border-neutral-300 text-xs font-medium text-neutral-800 focus:outline-hidden focus:ring-2 focus:ring-yimi-blue-500"
                     >
-                      <option value="BSI">BSI (Bank Syariah Indonesia)</option>
-                      <option value="Mandiri">Bank Mandiri</option>
-                      <option value="BCA">Bank BCA</option>
-                      <option value="BRI">Bank BRI</option>
-                      <option value="Lainnya">Bank Lainnya</option>
+                      <option value="BSI">{bank1Nama}</option>
                     </select>
                   </div>
 

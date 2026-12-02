@@ -9,11 +9,9 @@ import {
   ShieldCheck,
   Building2,
   FileText,
-  Sparkles,
   ArrowRight,
   Award,
 } from 'lucide-react';
-import { Button } from '@/components/ui/Button';
 import { PageHero } from '@/components/ui/PageHero';
 import { Badge } from '@/components/ui/Badge';
 import { useSiteSettings } from '@/context/SiteSettingsContext';
@@ -61,15 +59,7 @@ export default function DonasiPage() {
   const bank1Nama = settings?.bank_1_nama || siteData.donasi.bank;
   const bank1Rekening = settings?.bank_1_rekening || siteData.donasi.noRekening;
   const bank1An = settings?.bank_1_an || siteData.donasi.atasNama;
-  const bank2Nama = settings?.bank_2_nama || siteData.donasi.rekeningLain?.bank || '';
-  const bank2Rekening = settings?.bank_2_rekening || siteData.donasi.rekeningLain?.noRekening || '';
-  const bank2An = settings?.bank_2_an || siteData.donasi.rekeningLain?.atasNama || '';
   const activeWa = whatsapp || siteData.kontak.whatsapp;
-
-  // Hanya tampilkan kartu rekening bila nama & nomornya valid (bukan kosong / "-")
-  const isValidBank = (nama?: string, rek?: string) =>
-    !!nama && nama.trim() !== '' && nama.trim() !== '-' &&
-    !!rek && rek.trim() !== '' && rek.trim() !== '-';
 
   const copyToClipboard = (accountNo: string, bankName: string) => {
     navigator.clipboard.writeText(accountNo);
@@ -213,59 +203,6 @@ export default function DonasiPage() {
                   </strong>
                 </div>
               </div>
-
-              {/* Rekening Kedua (opsional, hanya bila datanya valid) */}
-              {isValidBank(bank2Nama, bank2Rekening) && (
-                <div className="bg-white rounded-3xl p-8 border border-neutral-200/90 shadow-xs flex flex-col gap-5">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="w-12 h-12 rounded-2xl bg-yimi-blue-50 text-yimi-blue-600 flex items-center justify-center font-bold">
-                        <Building2 className="w-6 h-6" />
-                      </div>
-                      <div>
-                        <h3 className="text-lg font-bold text-yimi-blue-800">
-                          {bank2Nama}
-                        </h3>
-                        <span className="text-xs text-neutral-400">
-                          Kode Bank: {siteData.donasi.rekeningLain?.kodeBank || '147'}
-                        </span>
-                      </div>
-                    </div>
-                    <Badge variant="neutral">Operasional &amp; Dakwah</Badge>
-                  </div>
-
-                  <div className="p-4 rounded-2xl bg-neutral-50 border border-neutral-200/80 flex items-center justify-between">
-                    <div>
-                      <span className="text-[11px] font-bold text-neutral-400 block uppercase tracking-wider">
-                        Nomor Rekening
-                      </span>
-                      <span className="font-mono text-xl sm:text-2xl font-extrabold text-yimi-blue-800 tracking-wider">
-                        {bank2Rekening}
-                      </span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => copyToClipboard(bank2Rekening, bank2Nama)}
-                      className="p-2.5 rounded-xl bg-white border border-neutral-200 hover:bg-yimi-blue-50 text-neutral-600 hover:text-yimi-blue-600 transition-colors cursor-pointer"
-                      title="Salin Nomor Rekening"
-                      aria-label={`Salin nomor rekening ${bank2Nama}`}
-                    >
-                      {copiedBank === bank2Nama ? (
-                        <Check className="w-5 h-5 text-emerald-600" />
-                      ) : (
-                        <Copy className="w-5 h-5" />
-                      )}
-                    </button>
-                  </div>
-
-                  <div className="text-xs text-neutral-600 flex items-center justify-between pt-1">
-                    <span>Atas Nama:</span>
-                    <strong className="text-neutral-800">
-                      {bank2An}
-                    </strong>
-                  </div>
-                </div>
-              )}
 
               {/* Panduan Kode Unik / Berita Transfer */}
               <div className="p-6 rounded-3xl bg-yimi-blue-50/70 border border-yimi-blue-600/20">

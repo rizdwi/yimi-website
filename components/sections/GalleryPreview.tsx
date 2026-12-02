@@ -99,13 +99,15 @@ export function GalleryPreview({ items }: { items: unknown[] }) {
   const [selectedPhotoIndex, setSelectedPhotoIndex] = useState<number | null>(null);
   const initialPhotos = (items || []).map((i) => {
     const item = i as PublicGalleryApiItem;
+    const isTk = (item.kategori || '').toUpperCase().includes('TK');
+    const consent = item.izin_orang_tua ?? item.izinOrangTua;
     return {
       id: item.id,
       judul: item.judul,
       deskripsi: item.keterangan || item.deskripsi || '',
       gambar: item.gambar,
       kategori: item.kategori,
-      izinOrangTua: item.izin_orang_tua ?? item.izinOrangTua ?? true,
+      izinOrangTua: isTk ? consent === true : consent ?? true,
       tanggal: item.tanggal || new Date().toISOString().split('T')[0],
     } as GalleryItem;
   });
@@ -146,15 +148,19 @@ export function GalleryPreview({ items }: { items: unknown[] }) {
           const data = await res.json();
           // Hormati CMS: kosong → kosong (jangan fallback ke data lokal basi)
           setPhotos(
-            (data.items || []).map((i: PublicGalleryApiItem) => ({
-              id: i.id,
-              judul: i.judul,
-              deskripsi: i.keterangan || i.deskripsi || '',
-              gambar: i.gambar,
-              kategori: i.kategori,
-              izinOrangTua: i.izin_orang_tua ?? i.izinOrangTua ?? true,
-              tanggal: i.tanggal || new Date().toISOString().split('T')[0],
-            }))
+            (data.items || []).map((i: PublicGalleryApiItem) => {
+              const isTk = (i.kategori || '').toUpperCase().includes('TK');
+              const consent = i.izin_orang_tua ?? i.izinOrangTua;
+              return {
+                id: i.id,
+                judul: i.judul,
+                deskripsi: i.keterangan || i.deskripsi || '',
+                gambar: i.gambar,
+                kategori: i.kategori,
+                izinOrangTua: isTk ? consent === true : consent ?? true,
+                tanggal: i.tanggal || new Date().toISOString().split('T')[0],
+              };
+            })
           );
         }
       } catch (err) {

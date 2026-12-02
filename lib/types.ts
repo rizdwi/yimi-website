@@ -20,9 +20,6 @@ export interface SiteSettings {
   bank_1_nama: string;
   bank_1_rekening: string;
   bank_1_an: string;
-  bank_2_nama: string;
-  bank_2_rekening: string;
-  bank_2_an: string;
   qris_image?: string;
   sosmed: {
     youtube?: string;

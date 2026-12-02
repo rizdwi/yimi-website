@@ -1,11 +1,19 @@
 import React from 'react';
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Home, Calendar, Heart, ArrowLeft, Search } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { constructMetadata } from '@/lib/seo';
+
+export const metadata: Metadata = constructMetadata({
+  title: 'Halaman Tidak Ditemukan (404)',
+  description: 'Halaman yang Anda tuju tidak ditemukan pada website Yayasan Insan Muslim Istiqomah (YIMI).',
+  noIndex: true,
+});
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen bg-[#F5F7FA] flex flex-col justify-between text-[#111827]">
+    <div className="min-h-screen bg-neutral-100 flex flex-col justify-between text-neutral-900">
       {/* Top Bar minimal */}
       <header className="w-full bg-white border-b border-neutral-200/80 py-4 px-6">
         <div className="max-w-[1200px] mx-auto flex items-center justify-between">

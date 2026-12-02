@@ -16,11 +16,11 @@ const PUBLIC_CSP = [
 ].join('; ');
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   experimental: {
     optimizePackageImports: ['lucide-react'],
   },
   images: {
-    dangerouslyAllowSVG: true,
     formats: ['image/avif', 'image/webp'],
     minimumCacheTTL: 2592000,
     deviceSizes: [360, 480, 640, 750, 828, 1080, 1200, 1920],
@@ -40,11 +40,11 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: 'https',
-        hostname: '**',
+        hostname: 'yimi.my.id',
       },
       {
-        protocol: 'http',
-        hostname: '**',
+        protocol: 'https',
+        hostname: 'www.yimi.my.id',
       },
     ],
   },

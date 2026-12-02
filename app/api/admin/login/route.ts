@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
+import { supabaseAdmin as supabase } from '@/lib/supabase-admin';
+import { getClientIp } from '@/lib/security';
 import {
   checkRateLimit,
   recordFailedAttempt,
@@ -13,7 +14,7 @@ import { createAuditLog } from '@/lib/audit';
 export async function POST(req: NextRequest) {
   try {
     const { email, password } = await req.json();
-    const ip = req.headers.get('x-forwarded-for') || 'local';
+    const ip = getClientIp(req);
 
     if (!email || !password) {
       return NextResponse.json(

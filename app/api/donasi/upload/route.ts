@@ -1,5 +1,9 @@
+import crypto from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
+import { supabaseAdmin as supabase } from '@/lib/supabase-admin';
+import { detectImageFromMagicBytes } from '@/lib/security';
+
+const ALLOWED_PROOF_MIMES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 
 export async function POST(req: NextRequest) {
   try {
@@ -13,18 +17,10 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const validImageTypes = ['image/jpeg', 'image/png', 'image/webp'];
-    if (!validImageTypes.includes(file.type)) {
-      return NextResponse.json(
-        { error: 'Format berkas tidak didukung. Harap unggah foto bukti transfer (JPG, PNG, atau WebP).' },
-        { status: 400 }
-      );
-    }
-
     // Maksimal 5 MB
-    if (file.size > 5 * 1024 * 1024) {
+    if (file.size === 0 || file.size > 5 * 1024 * 1024) {
       return NextResponse.json(
-        { error: 'Ukuran foto terlalu besar. Maksimal 5 MB.' },
+        { error: 'Ukuran foto tidak valid. Maksimal 5 MB.' },
         { status: 400 }
       );
     }
@@ -32,15 +28,23 @@ export async function POST(req: NextRequest) {
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
 
-    const ext = file.name.split('.').pop() || 'jpg';
-    const cleanExt = ext.toLowerCase().replace(/[^a-z0-9]/g, '');
-    const randomSuffix = Math.random().toString(36).substring(2, 8);
-    const fileName = `bukti-donasi/${Date.now()}_${randomSuffix}.${cleanExt}`;
+    // Validasi isi biner asli (magic bytes), tidak hanya header Content-Type dari klien
+    const detected = detectImageFromMagicBytes(buffer);
+    if (!detected || !ALLOWED_PROOF_MIMES.has(detected.mime)) {
+      return NextResponse.json(
+        { error: 'Format berkas tidak valid. Harap unggah foto asli (JPG, PNG, atau WebP).' },
+        { status: 400 }
+      );
+    }
+
+    // Nama berkas acak 96-bit agar URL bukti transfer tidak mudah ditebak
+    const randomToken = crypto.randomBytes(12).toString('hex');
+    const fileName = `bukti-donasi/${Date.now()}_${randomToken}.${detected.ext}`;
 
     const { error: uploadError } = await supabase.storage
       .from('yimi-media')
       .upload(fileName, buffer, {
-        contentType: file.type || 'image/jpeg',
+        contentType: detected.mime,
         upsert: false,
       });
 

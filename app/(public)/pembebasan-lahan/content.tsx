@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import Image from 'next/image';
 import {
   Landmark,
   MapPin,
@@ -11,14 +10,12 @@ import {
   Check,
   Clock,
   Sparkles,
-  FileText,
   Award,
   ArrowRight,
 } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
 import { PageHero } from '@/components/ui/PageHero';
 import { Badge } from '@/components/ui/Badge';
-import { Button } from '@/components/ui/Button';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { CountUp } from '@/components/motion/CountUp';
 import { formatRupiah, formatPersen } from '@/lib/format';
@@ -53,7 +50,7 @@ interface FaqItem {
 }
 
 export default function PembebasanLahanPage() {
-  const { settings, whatsapp } = useSiteSettings();
+  const { settings } = useSiteSettings();
   const [copied, setCopied] = useState(false);
 
   // Modal State
@@ -63,7 +60,6 @@ export default function PembebasanLahanPage() {
   const bank1Nama = settings?.bank_1_nama || siteData.donasi.bank;
   const bank1Rekening = settings?.bank_1_rekening || siteData.donasi.noRekening;
   const bank1An = settings?.bank_1_an || siteData.donasi.atasNama;
-  const activeWa = whatsapp || siteData.kontak.whatsapp;
   const [campaign, setCampaign] = useState({
     judul: landDataFallback.judul,
     subjudul: landDataFallback.subjudul,
@@ -138,10 +134,6 @@ export default function PembebasanLahanPage() {
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
-
-  const waConfirmUrl = `https://wa.me/${activeWa.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(
-    siteData.donasi.waTemplateLahan
-  )}`;
 
   return (
     <div className="flex flex-col min-h-screen">

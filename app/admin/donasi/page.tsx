@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import Image from 'next/image';
 import {
   HeartHandshake,
   CheckCircle2,
@@ -8,7 +9,6 @@ import {
   XCircle,
   Search,
   Filter,
-  Download,
   Eye,
   FileText,
   MessageCircle,
@@ -16,7 +16,6 @@ import {
   Trash2,
   AlertCircle,
   RefreshCw,
-  LandPlot,
   X,
   Check,
 } from 'lucide-react';
@@ -553,10 +552,13 @@ export default function AdminDonasiPage() {
               </button>
             </div>
             <div className="p-2 overflow-auto flex items-center justify-center min-h-[300px]">
-              <img
+              <Image
                 src={selectedProofUrl}
                 alt="Bukti Transfer Donasi"
-                className="max-h-[75vh] w-auto object-contain rounded-lg"
+                width={900}
+                height={900}
+                unoptimized
+                className="max-h-[75vh] w-auto h-auto object-contain rounded-lg"
               />
             </div>
             <div className="pt-2 text-right">

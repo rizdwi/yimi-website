@@ -16,12 +16,6 @@
     "noRekening": "7182045556",
     "atasNama": "Yayasan Insan Muslim Istiqomah",
     "kodeBank": "451",
-    "rekeningLain": {
-      "bank": "Bank Muamalat",
-      "noRekening": "1230098765",
-      "atasNama": "Yayasan Insan Muslim Istiqomah",
-      "kodeBank": "147"
-    },
     "qrisImage": "/images/qris-yimi.svg",
     "qrisString": "[TBD: string QRIS statis yayasan — hasil pindaian stiker/kartu QRIS resmi, diawali 00020101]",
     "catatan": "Tambahkan kode unik 01 untuk Pembebasan Lahan atau cantumkan berita transfer.",

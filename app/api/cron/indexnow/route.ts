@@ -1,22 +1,23 @@
 import { NextRequest, NextResponse } from 'next/server';
 import sitemap from '@/app/sitemap';
 import { getSiteUrl } from '@/lib/seo';
+import { getAdminSessionFromRequest } from '@/lib/auth';
 
 const INDEXNOW_KEY = 'b7a9f24c3d8146e5912854ef0291ba3d';
 const HOST = new URL(getSiteUrl()).host;
 
 /**
  * Endpoint pemicu submit batch URL ke IndexNow (Bing, Yandex, Naver).
- * Dapat dipicu via Vercel Cron, admin dashboard, atau web hook saat artikel baru terbit.
+ * Fail-closed: wajib memakai Bearer CRON_SECRET atau sesi admin terverifikasi.
  */
 export async function GET(req: NextRequest) {
   const authHeader = req.headers.get('authorization');
   const cronSecret = process.env.CRON_SECRET;
 
-  if (cronSecret && authHeader !== `Bearer ${cronSecret}`) {
-    // izinkan juga jika dipanggil secara manual dari admin
-    const searchKey = req.nextUrl.searchParams.get('key');
-    if (searchKey !== INDEXNOW_KEY) {
+  const isCronAuthorized = Boolean(cronSecret && authHeader === `Bearer ${cronSecret}`);
+  if (!isCronAuthorized) {
+    const adminSession = await getAdminSessionFromRequest(req);
+    if (!adminSession) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
   }

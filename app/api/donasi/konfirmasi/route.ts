@@ -1,7 +1,22 @@
+import crypto from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
+import { supabaseAdmin as supabase } from '@/lib/supabase-admin';
 import { sendTelegramNotification } from '@/lib/telegram';
 import { formatRupiah } from '@/lib/format';
+import {
+  escapeTelegramHtml,
+  getClientIp,
+  isSafeStorageImageUrl,
+} from '@/lib/security';
+
+function hashIpDaily(rawIp: string): string {
+  const todayUtc = new Date().toISOString().split('T')[0];
+  return crypto
+    .createHash('sha256')
+    .update(`${rawIp}:${todayUtc}:yimi-donasi`)
+    .digest('hex')
+    .slice(0, 16);
+}
 
 export async function POST(req: NextRequest) {
   try {
@@ -16,34 +31,38 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    const nama = (body.nama || '').trim();
+    const nama = String(body.nama || '').trim().slice(0, 120);
     const isAnonim = !!body.is_anonim;
-    const whatsapp = (body.whatsapp || '').trim();
-    const program = (body.program || 'Umum').trim();
+    const whatsapp = String(body.whatsapp || '').trim().slice(0, 32);
+    const program = String(body.program || 'Umum').trim().slice(0, 120);
     const nominal = Number(body.nominal);
-    const bankTujuan = (body.bank_tujuan || 'BSI').trim();
-    const tanggalTransfer = (body.tanggal_transfer || new Date().toISOString().split('T')[0]).trim();
-    const buktiTransferUrl = (body.bukti_transfer_url || '').trim();
-    const doa = (body.doa || '').trim();
+    const bankTujuan = 'BSI';
+    const rawTanggal = String(body.tanggal_transfer || '').trim();
+    const tanggalTransfer = /^\d{4}-\d{2}-\d{2}$/.test(rawTanggal)
+      ? rawTanggal
+      : new Date().toISOString().split('T')[0];
+    const rawBuktiUrl = String(body.bukti_transfer_url || '').trim().slice(0, 500);
+    const buktiTransferUrl = rawBuktiUrl && isSafeStorageImageUrl(rawBuktiUrl) ? rawBuktiUrl : '';
+    const doa = String(body.doa || '').trim().slice(0, 500);
 
     if (!nama) {
       return NextResponse.json({ error: 'Nama donatur wajib diisi.' }, { status: 400 });
     }
 
-    if (!whatsapp) {
-      return NextResponse.json({ error: 'Nomor WhatsApp wajib diisi untuk konfirmasi.' }, { status: 400 });
+    if (!whatsapp || !/^[+\d\s()-]{8,25}$/.test(whatsapp)) {
+      return NextResponse.json({ error: 'Nomor WhatsApp tidak valid.' }, { status: 400 });
     }
 
-    if (isNaN(nominal) || nominal <= 0) {
-      return NextResponse.json({ error: 'Nominal donasi harus lebih dari Rp 0.' }, { status: 400 });
+    if (!Number.isFinite(nominal) || nominal <= 0 || nominal > 10_000_000_000) {
+      return NextResponse.json({ error: 'Nominal donasi harus antara Rp 1 hingga Rp 10 miliar.' }, { status: 400 });
     }
 
-    // Buat nomor registrasi referensi unik
+    // Buat nomor registrasi referensi acak kriptografis (8 hex = 4,3 miliar kombinasi/hari)
     const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
-    const randomSuffix = Math.random().toString(36).substring(2, 6).toUpperCase();
+    const randomSuffix = crypto.randomBytes(4).toString('hex').toUpperCase();
     const refId = `YIMI-${dateStr}-${randomSuffix}`;
 
-    const ip = req.headers.get('x-forwarded-for') || 'anon';
+    const ipHash = hashIpDaily(getClientIp(req));
 
     // 1. Catat ke tabel kontak_inbox agar admin dapat membaca dan mengelola secara penuh
     const payloadPesan = JSON.stringify({
@@ -67,7 +86,7 @@ export async function POST(req: NextRequest) {
       pesan: payloadPesan,
       status: 'baru',
       dibaca: false,
-      ip_address: ip,
+      ip_address: ipHash,
       created_at: new Date().toISOString(),
     });
 
@@ -94,24 +113,26 @@ export async function POST(req: NextRequest) {
 
     // 3. Notifikasi instan ke Telegram pengurus (non-blocking)
     const formattedNominal = formatRupiah(nominal);
-    const donorDisplay = isAnonim ? `${escapeHtml(nama)} (<i>Tampil sebagai Hamba Allah</i>)` : escapeHtml(nama);
-    
+    const donorDisplay = isAnonim
+      ? `${escapeTelegramHtml(nama)} (<i>Tampil sebagai Hamba Allah</i>)`
+      : escapeTelegramHtml(nama);
+
     let tgMsg = `💰 <b>Konfirmasi Donasi Baru Masuk!</b>\n` +
       `━━━━━━━━━━━━━━━━━━━\n` +
       `<b>No. Registrasi:</b> <code>${refId}</code>\n` +
       `<b>Nama Donatur:</b> ${donorDisplay}\n` +
-      `<b>WhatsApp:</b> ${escapeHtml(whatsapp)}\n` +
-      `<b>Program:</b> <b>${escapeHtml(program)}</b>\n` +
+      `<b>WhatsApp:</b> ${escapeTelegramHtml(whatsapp)}\n` +
+      `<b>Program:</b> <b>${escapeTelegramHtml(program)}</b>\n` +
       `<b>Nominal:</b> <b>${formattedNominal}</b>\n` +
-      `<b>Bank Tujuan:</b> ${escapeHtml(bankTujuan)}\n` +
-      `<b>Tanggal Transfer:</b> ${escapeHtml(tanggalTransfer)}\n`;
+      `<b>Bank Tujuan:</b> ${escapeTelegramHtml(bankTujuan)}\n` +
+      `<b>Tanggal Transfer:</b> ${escapeTelegramHtml(tanggalTransfer)}\n`;
 
     if (doa) {
-      tgMsg += `\n<b>Doa / Titipan Pesan:</b>\n<i>"${escapeHtml(doa)}"</i>\n`;
+      tgMsg += `\n<b>Doa / Titipan Pesan:</b>\n<i>"${escapeTelegramHtml(doa)}"</i>\n`;
     }
 
     if (buktiTransferUrl) {
-      tgMsg += `\n📎 <b>Bukti Transfer:</b> <a href="${escapeHtml(buktiTransferUrl)}">Lihat Foto Bukti</a>\n`;
+      tgMsg += `\n📎 <b>Bukti Transfer:</b> <a href="${escapeTelegramHtml(buktiTransferUrl)}">Lihat Foto Bukti</a>\n`;
     }
 
     tgMsg += `\n📅 <i>${new Date().toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' })} WIB</i>`;
@@ -139,11 +160,4 @@ export async function POST(req: NextRequest) {
     console.error('Donasi konfirmasi error:', error);
     return NextResponse.json({ error: 'Terjadi kesalahan sistem saat memproses konfirmasi donasi.' }, { status: 500 });
   }
-}
-
-function escapeHtml(text: string): string {
-  return String(text || '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
 }

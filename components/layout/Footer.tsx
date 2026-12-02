@@ -25,9 +25,6 @@ export function Footer() {
     bank1Nama,
     bank1Rekening,
     bank1An,
-    bank2Nama,
-    bank2Rekening,
-    bank2An,
     sosmed,
     settings,
   } = useSiteSettings();
@@ -183,20 +180,6 @@ export function Footer() {
                 a.n. {bank1An || siteData.donasi.atasNama}
               </span>
             </div>
-
-            {hasLink(bank2Rekening) && bank2Rekening !== '-' && (
-              <div className="p-3.5 rounded-xl bg-white/10 border border-white/15 text-xs text-blue-100 flex flex-col gap-1">
-                <span className="font-bold text-white text-sm">
-                  {bank2Nama || siteData.donasi.rekeningLain.bank}
-                </span>
-                <span className="font-mono text-sm tracking-wider font-semibold text-yimi-yellow-400">
-                  {bank2Rekening}
-                </span>
-                <span className="text-blue-200">
-                  a.n. {bank2An || siteData.donasi.rekeningLain.atasNama}
-                </span>
-              </div>
-            )}
 
             <div className="flex flex-col gap-2 pt-2">
               <span className="text-xs font-semibold text-blue-200">

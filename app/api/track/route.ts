@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
-import { supabase } from '@/lib/supabase';
+import { supabaseAdmin as supabase } from '@/lib/supabase-admin';
+import { getClientIp } from '@/lib/security';
 
 // Pola bot/crawler: tidak dicatat (menghemat tulis database sia-sia).
 // Bot baik maupun jahat tidak masuk statistik pengunjung manusia.
@@ -25,10 +26,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ignored: true, reason: 'bot' });
     }
 
-    const forwardedFor = req.headers.get('x-forwarded-for') || '';
-    const realIp = req.headers.get('x-real-ip') || '';
-    const cfIp = req.headers.get('cf-connecting-ip') || '';
-    const rawIp = (forwardedFor.split(',')[0] || realIp || cfIp || '127.0.0.1').trim();
+    const rawIp = getClientIp(req);
 
     // Sesuai aturan kepatuhan privasi (AGENTS.md line 98):
     // Jangan menyimpan IP polos, hash dengan SHA-256 + salt harian

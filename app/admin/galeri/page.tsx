@@ -688,7 +688,13 @@ export default function AdminGaleriPage() {
                   </label>
                   <select
                     value={batchKategori}
-                    onChange={(e) => setBatchKategori(e.target.value)}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setBatchKategori(val);
+                      if (val.toUpperCase().includes('TK') || val.toUpperCase().includes('PAUD')) {
+                        setBatchIzinOrangTua(false);
+                      }
+                    }}
                     className="w-full p-2.5 bg-white border border-[#E3E7EE] rounded-lg"
                   >
                     <option value="Kajian">Kajian</option>
@@ -908,7 +914,13 @@ export default function AdminGaleriPage() {
                   <label className="block font-semibold text-[#374151] mb-1">Kategori Program</label>
                   <select
                     value={kategori}
-                    onChange={(e) => setKategori(e.target.value)}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setKategori(val);
+                      if (val.toUpperCase().includes('TK') || val.toUpperCase().includes('PAUD')) {
+                        setIzinOrangTua(false);
+                      }
+                    }}
                     className="w-full p-2.5 bg-white border border-[#E3E7EE] rounded-lg"
                   >
                     <option value="Kajian">Kajian</option>

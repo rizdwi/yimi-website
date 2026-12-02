@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAdminSessionFromRequest } from '@/lib/auth';
-import { supabase } from '@/lib/supabase';
+import { supabaseAdmin as supabase } from '@/lib/supabase-admin';
 import { createAuditLog } from '@/lib/audit';
 
 export async function GET(req: NextRequest) {
@@ -86,13 +86,13 @@ export async function PUT(req: NextRequest) {
 
   try {
     const body = await req.json();
-    const { id, status, catatan_internal, sync_to_lahan, nominal, program, nama_donatur, ref_id } = body;
+    const { id, status, catatan_internal, sync_to_lahan, nominal, nama_donatur, ref_id } = body;
 
     if (!id || !status) {
       return NextResponse.json({ error: 'ID dan status verifikasi wajib diisi.' }, { status: 400 });
     }
 
-    const { data: updated, error: updateError } = await supabase
+    const { error: updateError } = await supabase
       .from('kontak_inbox')
       .update({
         status,

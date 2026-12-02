@@ -25,14 +25,16 @@ async function getGalleryPhotos() {
 
     if (!error && data) {
       return data
-        .filter((i) => !(i.kategori?.includes('TK') && !i.izin_orang_tua))
+        .filter((i) => !(i.kategori?.toUpperCase().includes('TK') && i.izin_orang_tua !== true))
         .map((i) => ({
           id: i.id,
           judul: i.judul,
           deskripsi: i.keterangan || '',
           gambar: i.gambar,
           kategori: i.kategori,
-          izinOrangTua: i.izin_orang_tua ?? true,
+          izinOrangTua: i.kategori?.toUpperCase().includes('TK')
+            ? i.izin_orang_tua === true
+            : (i.izin_orang_tua ?? true),
         }));
     }
   } catch (err) {

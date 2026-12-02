@@ -1,14 +1,11 @@
 'use client';
 
-import React, { useRef } from 'react';
+import React from 'react';
 import {
   Printer,
   X,
   ShieldCheck,
   Award,
-  Calendar,
-  CreditCard,
-  Heart,
   Share2,
   Check,
 } from 'lucide-react';

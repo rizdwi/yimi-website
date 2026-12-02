@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
-import { supabase } from '@/lib/supabase';
+import { supabaseAdmin as supabase } from '@/lib/supabase-admin';
+import { getClientIp } from '@/lib/security';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -8,19 +9,6 @@ export const revalidate = 0;
 function hashIp(rawIp: string): string {
   const salt = process.env.ANALYTICS_SALT || 'yimi-secret-salt-2026';
   return crypto.createHash('sha256').update(rawIp + salt).digest('hex').slice(0, 16);
-}
-
-function getClientIp(req: NextRequest): string {
-  const forwarded = req.headers.get('x-forwarded-for');
-  if (forwarded) {
-    const list = forwarded.split(',');
-    if (list[0]) return list[0].trim();
-  }
-  const realIp = req.headers.get('x-real-ip');
-  if (realIp) return realIp.trim();
-  const cfIp = req.headers.get('cf-connecting-ip');
-  if (cfIp) return cfIp.trim();
-  return '127.0.0.1';
 }
 
 async function getStatsForSlug(slug: string, ipHash?: string) {

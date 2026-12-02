@@ -1,6 +1,8 @@
+import crypto from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
+import { supabaseAdmin as supabase } from '@/lib/supabase-admin';
 import { sendTelegramNotification } from '@/lib/telegram';
+import { escapeTelegramHtml, getClientIp } from '@/lib/security';
 
 export async function POST(req: NextRequest) {
   try {
@@ -12,23 +14,33 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: true, message: 'Pesan Anda telah diterima.' });
     }
 
-    if (!body.nama || !body.kontak || !body.pesan) {
+    const nama = String(body.nama || '').trim().slice(0, 120);
+    const kontak = String(body.kontak || '').trim().slice(0, 120);
+    const kategori = String(body.kategori || 'Umum').trim().slice(0, 80);
+    const pesan = String(body.pesan || '').trim().slice(0, 2000);
+
+    if (!nama || !kontak || !pesan) {
       return NextResponse.json(
         { error: 'Nama, kontak (WhatsApp/Email), dan pesan wajib diisi.' },
         { status: 400 }
       );
     }
 
-    const ip = req.headers.get('x-forwarded-for') || 'anon';
+    const todayUtc = new Date().toISOString().split('T')[0];
+    const ipHash = crypto
+      .createHash('sha256')
+      .update(`${getClientIp(req)}:${todayUtc}:yimi-kontak`)
+      .digest('hex')
+      .slice(0, 16);
 
     const { error } = await supabase.from('kontak_inbox').insert({
-      nama: body.nama.trim(),
-      kontak: body.kontak.trim(),
-      kategori: body.kategori || 'Umum',
-      pesan: body.pesan.trim(),
+      nama,
+      kontak,
+      kategori,
+      pesan,
       status: 'baru',
       dibaca: false,
-      ip_address: ip,
+      ip_address: ipHash,
       created_at: new Date().toISOString(),
     });
 
@@ -39,10 +51,10 @@ export async function POST(req: NextRequest) {
 
     // Notifikasi instan ke Telegram pengurus (non-blocking)
     const tgMsg = `📬 <b>Pesan Silaturahim Baru Masuk!</b>\n\n` +
-      `<b>Nama:</b> ${escapeHtml(body.nama)}\n` +
-      `<b>Kontak:</b> ${escapeHtml(body.kontak)}\n` +
-      `<b>Kategori:</b> ${escapeHtml(body.kategori || 'Umum')}\n\n` +
-      `<b>Isi Pesan:</b>\n<i>${escapeHtml(body.pesan)}</i>\n\n` +
+      `<b>Nama:</b> ${escapeTelegramHtml(nama)}\n` +
+      `<b>Kontak:</b> ${escapeTelegramHtml(kontak)}\n` +
+      `<b>Kategori:</b> ${escapeTelegramHtml(kategori)}\n\n` +
+      `<b>Isi Pesan:</b>\n<i>${escapeTelegramHtml(pesan)}</i>\n\n` +
       `📅 <i>${new Date().toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' })} WIB</i>`;
 
     sendTelegramNotification(tgMsg).catch(() => {});
@@ -55,11 +67,4 @@ export async function POST(req: NextRequest) {
     console.error('Contact error:', error);
     return NextResponse.json({ error: 'Terjadi kesalahan sistem.' }, { status: 500 });
   }
-}
-
-function escapeHtml(text: string): string {
-  return String(text || '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
 }

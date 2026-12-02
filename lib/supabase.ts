@@ -14,3 +14,25 @@ if (!supabaseUrl || !supabaseAnonKey) {
 }
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+
+// Daftar kolom publik aman dari site_settings (menghindari kebocoran
+// telegram_bot_token, telegram_chat_id, dan updated_by ke HTML/JSON publik).
+export const PUBLIC_SITE_SETTINGS_SELECT =
+  'id,nama_lengkap,singkatan,tagline,whatsapp,email,alamat,maps_embed,jam_operasional,foto_yayasan,logo_yayasan,bank_1_nama,bank_1_rekening,bank_1_an,qris_image,sosmed';
+
+export function sanitizePublicSosmed(raw: unknown): {
+  youtube?: string;
+  instagram?: string;
+  telegram?: string;
+  facebook?: string;
+} {
+  if (!raw || typeof raw !== 'object') return {};
+  const obj = raw as Record<string, unknown>;
+  const pick = (key: string) => (typeof obj[key] === 'string' ? obj[key] : undefined);
+  return {
+    ...(pick('youtube') ? { youtube: pick('youtube') } : {}),
+    ...(pick('instagram') ? { instagram: pick('instagram') } : {}),
+    ...(pick('telegram') ? { telegram: pick('telegram') } : {}),
+    ...(pick('facebook') ? { facebook: pick('facebook') } : {}),
+  };
+}

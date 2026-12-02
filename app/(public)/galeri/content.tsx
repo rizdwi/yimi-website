@@ -67,6 +67,17 @@ export default function GaleriPage({ initialPhotos }: { initialPhotos?: GalleryP
   const [activePhoto, setActivePhoto] = useState<GalleryPhotoItemLocal | null>(null);
 
   useEffect(() => {
+    if (!activePhoto) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setActivePhoto(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [activePhoto]);
+
+  useEffect(() => {
     async function fetchPhotos() {
       try {
         const res = await fetch('/api/galeri');
@@ -74,15 +85,20 @@ export default function GaleriPage({ initialPhotos }: { initialPhotos?: GalleryP
           const data = await res.json();
           if (Array.isArray(data.items)) {
             setPhotos(
-              data.items.map((i: { id: string; judul: string; keterangan?: string; deskripsi?: string; gambar: string; kategori: string; izin_orang_tua?: boolean; izinOrangTua?: boolean; tanggal?: string }) => ({
-                id: i.id,
-                judul: i.judul,
-                deskripsi: i.keterangan || i.deskripsi || '',
-                gambar: i.gambar,
-                kategori: i.kategori,
-                izinOrangTua: i.izin_orang_tua ?? i.izinOrangTua ?? true,
-                tanggal: i.tanggal,
-              }))
+              data.items.map((i: { id: string; judul: string; keterangan?: string; deskripsi?: string; gambar: string; kategori: string; izin_orang_tua?: boolean; izinOrangTua?: boolean; tanggal?: string }) => {
+                const isTk = (i.kategori || '').toUpperCase().includes('TK');
+                const consent = i.izin_orang_tua ?? i.izinOrangTua;
+                return {
+                  id: i.id,
+                  judul: i.judul,
+                  deskripsi: i.keterangan || i.deskripsi || '',
+                  gambar: i.gambar,
+                  kategori: i.kategori,
+                  // Fail-closed untuk foto anak TK (AGENTS.md 4.2)
+                  izinOrangTua: isTk ? consent === true : consent ?? true,
+                  tanggal: i.tanggal,
+                };
+              })
             );
           }
         }

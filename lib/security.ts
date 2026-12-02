@@ -68,12 +68,107 @@ export function checkApiRateLimit(
 }
 
 export function getClientIp(req: NextRequest): string {
+  // Prioritaskan header Cloudflare (tidak bisa dipalsukan klien saat di belakang proxy Cloudflare)
+  const cfIp = req.headers.get('cf-connecting-ip')?.trim();
+  if (cfIp) return cfIp;
+
+  const realIp = req.headers.get('x-real-ip')?.trim();
+  if (realIp) return realIp;
+
   const forwarded = req.headers.get('x-forwarded-for');
   if (forwarded) {
     const first = forwarded.split(',')[0]?.trim();
     if (first) return first;
   }
-  return req.headers.get('x-real-ip')?.trim() || 'unknown';
+  return 'unknown';
+}
+
+// ---------- Utilitas validasi & sanitasi ----------
+const KUITANSI_REF_PATTERN = /^YIMI-[A-Z0-9-]{4,32}$/i;
+
+/** Validasi ketat nomor registrasi kuitansi (mencegah wildcard injection % / _). */
+export function isValidKuitansiRef(ref: string): boolean {
+  return KUITANSI_REF_PATTERN.test(ref);
+}
+
+/** Escape teks untuk pesan HTML Telegram (termasuk kutip atribut href). */
+export function escapeTelegramHtml(text: string): string {
+  return String(text || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+/** Validasi URL bukti transfer agar hanya menerima HTTPS dari host yang diizinkan. */
+export function isSafeStorageImageUrl(rawUrl: string): boolean {
+  if (!rawUrl) return false;
+  try {
+    const u = new URL(rawUrl);
+    if (u.protocol !== 'https:') return false;
+    const host = u.hostname.toLowerCase();
+    const supabaseHost = process.env.NEXT_PUBLIC_SUPABASE_URL
+      ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname.toLowerCase()
+      : '';
+    return (
+      host === 'yimi.my.id' ||
+      host.endsWith('.supabase.co') ||
+      (supabaseHost !== '' && host === supabaseHost)
+    );
+  } catch {
+    return false;
+  }
+}
+
+export type DetectedImageFormat = {
+  mime: 'image/jpeg' | 'image/png' | 'image/webp' | 'image/gif';
+  ext: 'jpg' | 'png' | 'webp' | 'gif';
+};
+
+/** Deteksi format gambar asli dari magic bytes (bukan hanya header Content-Type klien). */
+export function detectImageFromMagicBytes(buf: Uint8Array): DetectedImageFormat | null {
+  if (buf.length >= 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) {
+    return { mime: 'image/jpeg', ext: 'jpg' };
+  }
+  if (
+    buf.length >= 8 &&
+    buf[0] === 0x89 &&
+    buf[1] === 0x50 &&
+    buf[2] === 0x4e &&
+    buf[3] === 0x47 &&
+    buf[4] === 0x0d &&
+    buf[5] === 0x0a &&
+    buf[6] === 0x1a &&
+    buf[7] === 0x0a
+  ) {
+    return { mime: 'image/png', ext: 'png' };
+  }
+  if (
+    buf.length >= 12 &&
+    buf[0] === 0x52 &&
+    buf[1] === 0x49 &&
+    buf[2] === 0x46 &&
+    buf[3] === 0x46 &&
+    buf[8] === 0x57 &&
+    buf[9] === 0x45 &&
+    buf[10] === 0x42 &&
+    buf[11] === 0x50
+  ) {
+    return { mime: 'image/webp', ext: 'webp' };
+  }
+  if (
+    buf.length >= 6 &&
+    buf[0] === 0x47 &&
+    buf[1] === 0x49 &&
+    buf[2] === 0x46 &&
+    buf[3] === 0x38 &&
+    (buf[4] === 0x37 || buf[4] === 0x39) &&
+    buf[5] === 0x61
+  ) {
+    return { mime: 'image/gif', ext: 'gif' };
+  }
+  return null;
 }
 
 // ---------- Deteksi bot jahat ----------

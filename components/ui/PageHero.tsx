@@ -2,7 +2,7 @@ import React from 'react';
 import Image from 'next/image';
 
 interface PageHeroProps {
-  /** Path banner di /public, mis. /images/banners/tentang.jpg */
+  /** Path banner di /public, mis. /images/banners/tentang.webp */
   image: string;
   imageAlt: string;
   badge: React.ReactNode;

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Heart, Sparkles, ShieldCheck, RefreshCw, MessageSquare } from 'lucide-react';
+import { Heart, RefreshCw, MessageSquare } from 'lucide-react';
 import { formatRupiah, formatTanggal } from '@/lib/format';
 
 interface FeedItem {

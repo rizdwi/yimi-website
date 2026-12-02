@@ -64,7 +64,7 @@ export function ContactCta() {
       {/* Background banner samar */}
       <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
         <Image
-          src="/images/banners/beranda.jpg"
+          src="/images/banners/beranda.webp"
           alt=""
           fill
           sizes="(max-width: 768px) 100vw, 1200px"

@@ -19,9 +19,6 @@ interface SiteSettingsContextType {
   bank1Nama: string;
   bank1Rekening: string;
   bank1An: string;
-  bank2Nama: string;
-  bank2Rekening: string;
-  bank2An: string;
   qrisImage: string;
   sosmed: {
     youtube?: string;
@@ -47,9 +44,6 @@ const defaultContext: SiteSettingsContextType = {
   bank1Nama: siteFallback.donasi.bank,
   bank1Rekening: siteFallback.donasi.noRekening,
   bank1An: siteFallback.donasi.atasNama,
-  bank2Nama: siteFallback.donasi.rekeningLain.bank,
-  bank2Rekening: siteFallback.donasi.rekeningLain.noRekening,
-  bank2An: siteFallback.donasi.rekeningLain.atasNama,
   qrisImage: '',
   sosmed: siteFallback.sosmed,
   refreshSettings: async () => {},
@@ -109,10 +103,6 @@ export function SiteSettingsProvider({
   const bank1Rekening = settings?.bank_1_rekening || siteFallback.donasi.noRekening;
   const bank1An = settings?.bank_1_an || siteFallback.donasi.atasNama;
 
-  const bank2Nama = settings?.bank_2_nama || siteFallback.donasi.rekeningLain.bank;
-  const bank2Rekening = settings?.bank_2_rekening || siteFallback.donasi.rekeningLain.noRekening;
-  const bank2An = settings?.bank_2_an || siteFallback.donasi.rekeningLain.atasNama;
-
   const qrisImage = settings?.qris_image || '';
   const sosmed = settings?.sosmed || siteFallback.sosmed;
 
@@ -133,9 +123,6 @@ export function SiteSettingsProvider({
         bank1Nama,
         bank1Rekening,
         bank1An,
-        bank2Nama,
-        bank2Rekening,
-        bank2An,
         qrisImage,
         sosmed,
         refreshSettings,

@@ -1,7 +1,44 @@
+import crypto from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { getAdminSessionFromRequest } from '@/lib/auth';
-import { supabase } from '@/lib/supabase';
+import { supabaseAdmin as supabase } from '@/lib/supabase-admin';
 import { createAuditLog } from '@/lib/audit';
+import { detectImageFromMagicBytes } from '@/lib/security';
+
+const DOC_MIME_MAP: Record<string, string> = {
+  'application/pdf': 'pdf',
+  'application/msword': 'doc',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'docx',
+  'application/vnd.ms-excel': 'xls',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': 'xlsx',
+  'text/plain': 'txt',
+};
+
+function hasValidDocMagic(buf: Uint8Array, mime: string): boolean {
+  if (mime === 'application/pdf') {
+    return (
+      buf.length >= 5 &&
+      buf[0] === 0x25 &&
+      buf[1] === 0x50 &&
+      buf[2] === 0x44 &&
+      buf[3] === 0x46 &&
+      buf[4] === 0x2d
+    );
+  }
+  if (
+    mime === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' ||
+    mime === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+  ) {
+    return buf.length >= 4 && buf[0] === 0x50 && buf[1] === 0x4b && buf[2] === 0x03 && buf[3] === 0x04;
+  }
+  if (mime === 'application/msword' || mime === 'application/vnd.ms-excel') {
+    return buf.length >= 4 && buf[0] === 0xd0 && buf[1] === 0xcf && buf[2] === 0x11 && buf[3] === 0xe0;
+  }
+  if (mime === 'text/plain') {
+    return !buf.includes(0x00);
+  }
+  return false;
+}
 
 export async function POST(req: NextRequest) {
   const session = await getAdminSessionFromRequest(req);
@@ -18,22 +55,12 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Tidak ada berkas yang diunggah.' }, { status: 400 });
     }
 
-    // Validasi tipe berkas: gambar dan dokumen
-    const validImageTypes = [
-      'image/jpeg',
-      'image/png',
-      'image/webp',
-      'image/gif',
-      'image/svg+xml',
-    ];
-    const validDocTypes = [
-      'application/pdf',
-      'application/msword',
-      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-      'application/vnd.ms-excel',
-      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-      'text/plain',
-    ];
+    if (files.length > 20) {
+      return NextResponse.json(
+        { error: 'Maksimal 20 berkas dalam satu kali unggahan.' },
+        { status: 400 }
+      );
+    }
 
     const results: Array<{
       url: string;
@@ -46,21 +73,9 @@ export async function POST(req: NextRequest) {
     for (const file of files) {
       if (!file || typeof file.arrayBuffer !== 'function') continue;
 
-      const isImage = validImageTypes.includes(file.type);
-      const isDoc = validDocTypes.includes(file.type);
-
-      if (!isImage && !isDoc) {
+      if (file.size === 0 || file.size > 10 * 1024 * 1024) {
         return NextResponse.json(
-          {
-            error: `Format berkas ${file.name} tidak didukung. Harap unggah berkas gambar (JPG, PNG, WebP, SVG) atau dokumen (PDF, Word, Excel).`,
-          },
-          { status: 400 }
-        );
-      }
-
-      if (file.size > 10 * 1024 * 1024) {
-        return NextResponse.json(
-          { error: `Ukuran berkas ${file.name} terlalu besar. Maksimal 10 MB per berkas.` },
+          { error: `Ukuran berkas ${file.name} tidak valid. Maksimal 10 MB per berkas.` },
           { status: 400 }
         );
       }
@@ -68,16 +83,35 @@ export async function POST(req: NextRequest) {
       const bytes = await file.arrayBuffer();
       const buffer = Buffer.from(bytes);
 
-      const ext = file.name.split('.').pop() || (isImage ? 'jpg' : 'pdf');
-      const cleanBase = file.name.replace(/\.[^/.]+$/, '').replace(/[^a-zA-Z0-9_-]/g, '_');
-      const randomSuffix = Math.random().toString(36).substring(2, 7);
-      const fileName = `${Date.now()}_${randomSuffix}-${cleanBase}.${ext}`;
+      // Verifikasi konten biner asli; SVG ditolak untuk mencegah stored XSS.
+      const detectedImg = detectImageFromMagicBytes(buffer);
+      const docExt = DOC_MIME_MAP[file.type];
+      const isValidDoc = Boolean(docExt && hasValidDocMagic(buffer, file.type));
+
+      if (!detectedImg && !isValidDoc) {
+        return NextResponse.json(
+          {
+            error: `Format berkas ${file.name} tidak didukung atau isi berkas tidak sesuai. Unggah gambar raster (JPG, PNG, WebP, GIF) atau dokumen (PDF, Word, Excel, TXT).`,
+          },
+          { status: 400 }
+        );
+      }
+
+      const isImage = Boolean(detectedImg);
+      const safeExt = detectedImg ? detectedImg.ext : docExt;
+      const safeMime = detectedImg ? detectedImg.mime : file.type;
+      const cleanBase = file.name
+        .replace(/\.[^/.]+$/, '')
+        .replace(/[^a-zA-Z0-9_-]/g, '_')
+        .slice(0, 60) || 'berkas';
+      const randomSuffix = crypto.randomBytes(6).toString('hex');
+      const fileName = `${Date.now()}_${randomSuffix}-${cleanBase}.${safeExt}`;
 
       const { error: uploadError } = await supabase.storage
         .from('yimi-media')
         .upload(fileName, buffer, {
-          contentType: file.type || (isImage ? 'image/jpeg' : 'application/pdf'),
-          upsert: true,
+          contentType: safeMime,
+          upsert: false,
         });
 
       if (uploadError) {

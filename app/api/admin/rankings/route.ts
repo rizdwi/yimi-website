@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAdminSessionFromRequest } from '@/lib/auth';
-import { supabase } from '@/lib/supabase';
+import { supabaseAdmin as supabase } from '@/lib/supabase-admin';
 
 // GET /api/admin/rankings — riwayat posisi keyword 30 hari terakhir (butuh sesi admin)
 export async function GET(req: NextRequest) {

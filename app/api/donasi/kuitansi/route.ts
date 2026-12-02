@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
-import { publicCacheHeaders } from '@/lib/security';
+import { supabaseAdmin as supabase } from '@/lib/supabase-admin';
+import { isValidKuitansiRef, publicCacheHeaders } from '@/lib/security';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
-  const refParam = (searchParams.get('ref') || '').trim().slice(0, 60);
+  const refParam = (searchParams.get('ref') || '').trim().toUpperCase();
 
   if (!refParam) {
     return NextResponse.json(
@@ -15,8 +15,16 @@ export async function GET(req: NextRequest) {
     );
   }
 
+  // Tolak karakter wildcard (% / _) atau format tidak sah agar tidak bisa enumerasi data donatur
+  if (!isValidKuitansiRef(refParam)) {
+    return NextResponse.json(
+      { found: false, message: 'Format nomor registrasi tidak valid. Gunakan format YIMI-...' },
+      { status: 400 }
+    );
+  }
+
   try {
-    // Cari pesan di kontak_inbox yang memuat ref_id
+    // Cari pesan di kontak_inbox yang memuat ref_id exact
     const { data, error } = await supabase
       .from('kontak_inbox')
       .select('id, nama, kategori, pesan, created_at, status')
@@ -50,6 +58,15 @@ export async function GET(req: NextRequest) {
 
     const str = (key: string) =>
       typeof parsed[key] === 'string' ? (parsed[key] as string) : '';
+
+    // Verifikasi kecocokan exact setelah parse JSON (defense-in-depth)
+    const storedRef = str('ref_id').toUpperCase();
+    if (storedRef !== refParam) {
+      return NextResponse.json(
+        { found: false, message: 'Nomor registrasi tidak ditemukan' },
+        { status: 404 }
+      );
+    }
     const isAnon = Boolean(parsed.is_anonim);
     const namaTampil = isAnon
       ? 'Hamba Allah'

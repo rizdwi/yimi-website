@@ -3,7 +3,11 @@ import { Footer } from '@/components/layout/Footer';
 import { WhatsAppFloating } from '@/components/layout/WhatsAppFloating';
 import { VisitorTracker } from '@/components/analytics/VisitorTracker';
 import { SiteSettingsProvider } from '@/context/SiteSettingsContext';
-import { supabase } from '@/lib/supabase';
+import {
+  PUBLIC_SITE_SETTINGS_SELECT,
+  sanitizePublicSosmed,
+  supabase,
+} from '@/lib/supabase';
 import { SiteSettings } from '@/lib/types';
 import { getSiteUrl } from '@/lib/seo';
 import siteData from '@/content/site.json';
@@ -130,11 +134,14 @@ export default async function PublicLayout({
   try {
     const { data } = await supabase
       .from('site_settings')
-      .select('*')
+      .select(PUBLIC_SITE_SETTINGS_SELECT)
       .limit(1)
       .maybeSingle();
     if (data) {
-      initialSettings = data;
+      initialSettings = {
+        ...data,
+        sosmed: sanitizePublicSosmed(data.sosmed),
+      };
     }
   } catch (err) {
     console.error('Failed to load initial site settings:', err);

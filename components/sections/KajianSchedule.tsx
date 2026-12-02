@@ -26,6 +26,17 @@ export function KajianSchedule({ kajian }: { kajian: unknown[] }) {
   const todayStr = tanggalHariIniWIB();
 
   useEffect(() => {
+    if (!activeFlyer) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setActiveFlyer(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [activeFlyer]);
+
+  useEffect(() => {
     if (initialList.length > 0) return;
     async function fetchKajian() {
       try {
@@ -262,8 +273,17 @@ export function KajianSchedule({ kajian }: { kajian: unknown[] }) {
 
         {/* Modal Lightbox Flyer Kajian */}
         {activeFlyer && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-xs">
-            <div className="relative max-w-lg w-full bg-white rounded-2xl overflow-hidden shadow-2xl border border-neutral-200 animate-in fade-in zoom-in-95 duration-150">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Flyer ${activeFlyer.tema}`}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-xs"
+            onClick={() => setActiveFlyer(null)}
+          >
+            <div
+              className="relative max-w-lg w-full bg-white rounded-2xl overflow-hidden shadow-2xl border border-neutral-200 animate-in fade-in zoom-in-95 duration-150"
+              onClick={(e) => e.stopPropagation()}
+            >
               <div className="flex items-center justify-between p-3.5 border-b border-neutral-100 bg-white">
                 <span className="text-xs font-bold text-neutral-800 line-clamp-1">
                   Flyer: {activeFlyer.tema}
@@ -271,9 +291,10 @@ export function KajianSchedule({ kajian }: { kajian: unknown[] }) {
                 <button
                   type="button"
                   onClick={() => setActiveFlyer(null)}
-                  className="p-1 rounded-lg hover:bg-neutral-100 text-neutral-500 cursor-pointer"
+                  aria-label="Tutup flyer kajian"
+                  className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg hover:bg-neutral-100 text-neutral-600 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yimi-green-500"
                 >
-                  <X className="w-4 h-4" />
+                  <X className="w-4 h-4" aria-hidden="true" />
                 </button>
               </div>
               <div className="relative w-full aspect-3/4 max-h-[75vh] bg-neutral-950">

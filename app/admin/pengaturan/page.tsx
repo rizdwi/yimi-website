@@ -99,9 +99,8 @@ export default function AdminSettingsPage() {
     // Cek apakah ada perubahan rekening bank
     const isBankChanged =
       settings.bank_1_rekening !== initialSettings.bank_1_rekening ||
-      settings.bank_2_rekening !== initialSettings.bank_2_rekening ||
       settings.bank_1_nama !== initialSettings.bank_1_nama ||
-      settings.bank_2_nama !== initialSettings.bank_2_nama;
+      settings.bank_1_an !== initialSettings.bank_1_an;
 
     if (isBankChanged) {
       // Wajib konfirmasi perubahan rekening bank (PRD F-SITE-06 & design.md 7.2)
@@ -272,7 +271,7 @@ export default function AdminSettingsPage() {
                   <input
                     ref={logoInputRef}
                     type="file"
-                    accept="image/*,.svg"
+                    accept="image/jpeg,image/png,image/webp"
                     className="sr-only"
                     onChange={async (e) => {
                       const file = e.target.files?.[0];
@@ -427,42 +426,6 @@ export default function AdminSettingsPage() {
                   type="text"
                   value={settings.bank_1_an}
                   onChange={(e) => setSettings({ ...settings, bank_1_an: e.target.value })}
-                  className="w-full text-sm p-2 bg-white border border-[#E3E7EE] rounded-lg"
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Rekening Bank 2 (Muamalat) */}
-          <div className="p-4 bg-[#F5F7FA] rounded-xl border border-[#E3E7EE] space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-[#1F2F6B]">
-              Rekening Alternatif 2 (Bank Muamalat)
-            </h4>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div>
-                <label className="block text-xs text-[#6B7280] mb-1">Nama Bank</label>
-                <input
-                  type="text"
-                  value={settings.bank_2_nama}
-                  onChange={(e) => setSettings({ ...settings, bank_2_nama: e.target.value })}
-                  className="w-full text-sm p-2 bg-white border border-[#E3E7EE] rounded-lg"
-                />
-              </div>
-              <div>
-                <label className="block text-xs text-[#6B7280] mb-1">Nomor Rekening</label>
-                <input
-                  type="text"
-                  value={settings.bank_2_rekening}
-                  onChange={(e) => setSettings({ ...settings, bank_2_rekening: e.target.value })}
-                  className="w-full text-sm p-2 bg-white border border-[#E3E7EE] rounded-lg font-mono"
-                />
-              </div>
-              <div>
-                <label className="block text-xs text-[#6B7280] mb-1">Atas Nama</label>
-                <input
-                  type="text"
-                  value={settings.bank_2_an}
-                  onChange={(e) => setSettings({ ...settings, bank_2_an: e.target.value })}
                   className="w-full text-sm p-2 bg-white border border-[#E3E7EE] rounded-lg"
                 />
               </div>
@@ -673,7 +636,7 @@ export default function AdminSettingsPage() {
         isOpen={isBankModalOpen}
         title="Konfirmasi Perubahan Rekening Bank"
         variant="warning"
-        message={`Perhatian: Anda mengubah nomor atau nama rekening donasi yayasan.\n\nRekening Lama:\n• ${initialSettings?.bank_1_nama}: ${initialSettings?.bank_1_rekening} (${initialSettings?.bank_1_an})\n• ${initialSettings?.bank_2_nama}: ${initialSettings?.bank_2_rekening} (${initialSettings?.bank_2_an})\n\nRekening Baru:\n• ${settings.bank_1_nama}: ${settings.bank_1_rekening} (${settings.bank_1_an})\n• ${settings.bank_2_nama}: ${settings.bank_2_rekening} (${settings.bank_2_an})\n\nPastikan nomor rekening sudah benar sebelum menyimpan.`}
+        message={`Perhatian: Anda mengubah nomor atau nama rekening donasi yayasan.\n\nRekening Lama:\n• ${initialSettings?.bank_1_nama}: ${initialSettings?.bank_1_rekening} (${initialSettings?.bank_1_an})\n\nRekening Baru:\n• ${settings.bank_1_nama}: ${settings.bank_1_rekening} (${settings.bank_1_an})\n\nPastikan nomor rekening sudah benar sebelum menyimpan.`}
         confirmLabel="Ya, Simpan Rekening Baru"
         cancelLabel="Batal / Periksa Kembali"
         onConfirm={executeSave}

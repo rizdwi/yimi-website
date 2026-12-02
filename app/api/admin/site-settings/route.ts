@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAdminSessionFromRequest } from '@/lib/auth';
-import { supabase } from '@/lib/supabase';
+import { supabaseAdmin as supabase } from '@/lib/supabase-admin';
 import { createAuditLog } from '@/lib/audit';
 
 export async function GET(req: NextRequest) {
@@ -34,43 +34,36 @@ export async function PUT(req: NextRequest) {
 
     const { data: existing } = await supabase.from('site_settings').select('*').limit(1).single();
 
+    const payload = {
+      nama_lengkap: body.nama_lengkap,
+      singkatan: body.singkatan,
+      tagline: body.tagline,
+      whatsapp: body.whatsapp,
+      email: body.email,
+      alamat: body.alamat,
+      maps_embed: body.maps_embed,
+      jam_operasional: body.jam_operasional,
+      foto_yayasan: body.foto_yayasan || null,
+      logo_yayasan: body.logo_yayasan || null,
+      bank_1_nama: body.bank_1_nama,
+      bank_1_rekening: body.bank_1_rekening,
+      bank_1_an: body.bank_1_an,
+      qris_image: body.qris_image,
+      sosmed: body.sosmed,
+      telegram_bot_token: body.telegram_bot_token || null,
+      telegram_chat_id: body.telegram_chat_id || null,
+      updated_at: new Date().toISOString(),
+      updated_by: session.email,
+    };
+
     let result;
     if (existing?.id) {
       result = await supabase
         .from('site_settings')
-        .update({
-          nama_lengkap: body.nama_lengkap,
-          singkatan: body.singkatan,
-          tagline: body.tagline,
-          whatsapp: body.whatsapp,
-          email: body.email,
-          alamat: body.alamat,
-          maps_embed: body.maps_embed,
-          jam_operasional: body.jam_operasional,
-          foto_yayasan: body.foto_yayasan || null,
-          logo_yayasan: body.logo_yayasan || null,
-          bank_1_nama: body.bank_1_nama,
-          bank_1_rekening: body.bank_1_rekening,
-          bank_1_an: body.bank_1_an,
-          bank_2_nama: body.bank_2_nama,
-          bank_2_rekening: body.bank_2_rekening,
-          bank_2_an: body.bank_2_an,
-          qris_image: body.qris_image,
-          sosmed: body.sosmed,
-          telegram_bot_token: body.telegram_bot_token || null,
-          telegram_chat_id: body.telegram_chat_id || null,
-          updated_at: new Date().toISOString(),
-          updated_by: session.email,
-        })
+        .update(payload)
         .eq('id', existing.id);
     } else {
-      result = await supabase.from('site_settings').insert({
-        ...body,
-        foto_yayasan: body.foto_yayasan || null,
-        logo_yayasan: body.logo_yayasan || null,
-        updated_at: new Date().toISOString(),
-        updated_by: session.email,
-      });
+      result = await supabase.from('site_settings').insert(payload);
     }
 
     if (result.error) {

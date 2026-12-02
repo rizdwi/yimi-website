@@ -1,18 +1,21 @@
 import { NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
+import { supabaseAdmin as supabase } from '@/lib/supabase-admin';
+import { publicCacheHeaders } from '@/lib/security';
 
 export async function GET() {
   try {
+    // Hanya tampilkan donasi yang sudah diverifikasi pengurus (cegah spam/nominal palsu di publik)
     const { data, error } = await supabase
       .from('kontak_inbox')
       .select('id, nama, kategori, pesan, created_at')
       .like('kategori', 'Konfirmasi Donasi%')
+      .eq('status', 'terverifikasi')
       .order('created_at', { ascending: false })
       .limit(20);
 
     if (error) {
       console.warn('Gagal memuat feed donasi:', error);
-      return NextResponse.json({ feed: [] });
+      return NextResponse.json({ feed: [] }, { headers: publicCacheHeaders(30) });
     }
 
     const feed = (data || []).map((item) => {
@@ -51,7 +54,7 @@ export async function GET() {
       };
     });
 
-    return NextResponse.json({ feed });
+    return NextResponse.json({ feed }, { headers: publicCacheHeaders(30) });
   } catch (error) {
     console.error('Feed donasi error:', error);
     return NextResponse.json({ feed: [] });

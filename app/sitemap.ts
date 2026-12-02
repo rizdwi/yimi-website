@@ -3,8 +3,9 @@ import newsData from '@/content/news/index.json';
 import { supabase } from '@/lib/supabase';
 import { getSiteUrl } from '@/lib/seo';
 
-export const dynamic = 'force-dynamic';
-export const revalidate = 3600;
+// ISR 5 menit: di-cache di edge Vercel agar respons cepat untuk Googlebot
+// (tanpa force-dynamic yang membatalkan revalidate dan memicu MISS tiap hit).
+export const revalidate = 300;
 
 interface CmsPost {
   slug: string;

@@ -1,20 +1,14 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
+import { jwtVerify } from 'jose';
 import { checkApiRateLimit, getClientIp, isMaliciousBot } from './lib/security';
 
-// Header keamanan untuk semua respons (lapisan pertahanan XSS, clickjacking, dll.)
+// Header keamanan untuk semua respons admin & API (lapisan pertahanan XSS, clickjacking, dll.)
 const SECURITY_HEADERS: Record<string, string> = {
-  // Mencegah browser menebak tipe konten (XSS via file upload)
   'X-Content-Type-Options': 'nosniff',
-  // Mencegah situs di-embed dalam iframe (clickjacking)
   'X-Frame-Options': 'DENY',
-  // Kebijakan referrer yang ketat
   'Referrer-Policy': 'strict-origin-when-cross-origin',
-  // Matikan API browser yang tidak dipakai
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=()',
-  // Content Security Policy: batasi sumber skrip/gambar/frame.
-  // 'unsafe-inline' dibutuhkan oleh skrip inline Next.js & JSON-LD;
-  // React tetap meng-escape semua konten dinamis (pertahanan utama XSS).
   'Content-Security-Policy': [
     "default-src 'self'",
     "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com",
@@ -23,6 +17,7 @@ const SECURITY_HEADERS: Record<string, string> = {
     "img-src 'self' data: blob: https:",
     "connect-src 'self' https://*.supabase.co",
     "frame-src https://maps.google.com https://www.google.com",
+    "frame-ancestors 'none'",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
@@ -36,7 +31,19 @@ function applySecurityHeaders(response: NextResponse): NextResponse {
   return response;
 }
 
-export function middleware(request: NextRequest) {
+async function hasValidAdminSession(token?: string): Promise<boolean> {
+  if (!token) return false;
+  const secret = process.env.ADMIN_JWT_SECRET;
+  if (!secret || secret.length < 32) return false;
+  try {
+    await jwtVerify(token, new TextEncoder().encode(secret));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // ---- Proteksi API: rate limit + blokir bot jahat (anti DDoS / scraping) ----
@@ -47,7 +54,8 @@ export function middleware(request: NextRequest) {
     }
 
     const ip = getClientIp(request);
-    // Batas seragam 25 request/menit per IP untuk semua API (keputusan user).
+    // ponytail: in-memory sliding window resets per serverless instance;
+    // pair with Cloudflare WAF / Vercel Firewall rate limit for global enforcement.
     const { allowed, retryAfterSec } = checkApiRateLimit(
       `api:${ip}`,
       25,
@@ -66,24 +74,31 @@ export function middleware(request: NextRequest) {
     }
   }
 
-  // ---- Proteksi halaman admin (logika lama, dipertahankan) ----
+  // ---- Proteksi halaman admin dengan verifikasi signature JWT penuh ----
   if (pathname.startsWith('/admin')) {
-    const sessionCookie = request.cookies.get('yimi_admin_session');
+    const rawCookie = request.cookies.get('yimi_admin_session')?.value;
+    const isValid = await hasValidAdminSession(rawCookie);
 
-    // Jika sedang di halaman login dan sudah ada session cookie, arahkan ke dashboard
     if (pathname === '/admin/login') {
-      if (sessionCookie && sessionCookie.value) {
+      if (isValid) {
         return applySecurityHeaders(
           NextResponse.redirect(new URL('/admin', request.url))
         );
       }
-      return applySecurityHeaders(NextResponse.next());
+      const res = applySecurityHeaders(NextResponse.next());
+      if (rawCookie) {
+        res.cookies.delete('yimi_admin_session');
+      }
+      return res;
     }
 
-    // Jika bukan halaman login dan tidak ada cookie session, tendang ke login
-    if (!sessionCookie || !sessionCookie.value) {
+    if (!isValid) {
       const loginUrl = new URL('/admin/login', request.url);
-      return applySecurityHeaders(NextResponse.redirect(loginUrl));
+      const res = applySecurityHeaders(NextResponse.redirect(loginUrl));
+      if (rawCookie) {
+        res.cookies.delete('yimi_admin_session');
+      }
+      return res;
     }
   }
 
