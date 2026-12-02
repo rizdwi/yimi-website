@@ -1,16 +1,14 @@
 'use client';
 
 import React, { Suspense, useState, useEffect } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import {
   Printer,
   ShieldCheck,
-  Award,
   Share2,
   Check,
   ArrowLeft,
-  Heart,
   X,
   Search,
   Loader2,
@@ -19,6 +17,7 @@ import { formatRupiah, formatTanggal, terbilangRupiah } from '@/lib/format';
 import { StarOrnament } from '@/components/ui/StarOrnament';
 
 function KuitansiInner() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const [copied, setCopied] = useState(false);
   const [searchInput, setSearchInput] = useState('');
@@ -111,13 +110,13 @@ function KuitansiInner() {
       if (window.history.length > 1) {
         window.history.back();
       } else {
-        window.location.href = '/donasi';
+        router.push('/donasi');
       }
     }
   };
 
   return (
-    <div className="min-h-screen bg-neutral-100/70 pt-28 pb-16 px-4 print:p-0 print:bg-white">
+    <div className="px-4 print:p-0 print:bg-white">
       <div className="max-w-2xl mx-auto space-y-4">
         
         {/* Navigation & Action Bar (Hidden on print) */}
@@ -208,9 +207,9 @@ function KuitansiInner() {
               </span>
               <StarOrnament className="w-6 h-6 text-yimi-blue-600" />
             </div>
-            <h1 className="text-xl sm:text-2xl font-black text-yimi-blue-900 tracking-tight">
+            <h2 className="text-xl sm:text-2xl font-black text-yimi-blue-900 tracking-tight">
               {isWakaf ? 'SERTIFIKAT WAKAF LAHAN DAKWAH' : 'TANDA TERIMA & KUITANSI INFAQ'}
-            </h1>
+            </h2>
             <p className="text-[11px] text-neutral-500 mt-1 max-w-md mx-auto">
               Perum Bumi Cikampek Baru Blok B3 No. 10, RT 002/RW 007, Desa Balonggandu, Kecamatan Jatisari, Kabupaten Karawang, Jawa Barat 41373
             </p>
@@ -344,7 +343,7 @@ function KuitansiInner() {
 
 export default function KuitansiContent() {
   return (
-    <Suspense fallback={<div className="pt-32 text-center text-xs text-neutral-400">Memuat data kuitansi…</div>}>
+    <Suspense fallback={<div className="px-4 py-12 text-center text-xs text-neutral-600">Memuat data kuitansi...</div>}>
       <KuitansiInner />
     </Suspense>
   );

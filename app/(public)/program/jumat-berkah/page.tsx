@@ -5,7 +5,7 @@ import JumatBerkahPage from './content';
 
 // Metadata unik per halaman (wajib: satu title & description unik, canonical).
 export const metadata: Metadata = constructMetadata({
-  title: 'Jumat Berkah — Berbagi Kebaikan & Sedekah Makanan',
+  title: 'Jumat Berkah: Berbagi Kebaikan & Sedekah Makanan',
   description:
     'Program Jumat Berkah YIMI: berbagi makanan setiap Jumat di Cikampek, Karawang. Salurkan infaq Anda untuk sesama.',
   canonical: '/program/jumat-berkah',

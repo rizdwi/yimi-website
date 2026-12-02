@@ -40,15 +40,23 @@ export function Navbar() {
     setIsMobileOpen(false);
   }
 
-  // Prevent background scrolling when mobile menu open
+  // Prevent background scrolling & allow Escape key close when mobile menu open
   useEffect(() => {
-    if (isMobileOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
+    if (!isMobileOpen) {
       document.body.style.overflow = '';
+      return;
     }
+
+    document.body.style.overflow = 'hidden';
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsMobileOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
     return () => {
       document.body.style.overflow = '';
+      window.removeEventListener('keydown', handleKeyDown);
     };
   }, [isMobileOpen]);
 
@@ -64,16 +72,16 @@ export function Navbar() {
             : 'bg-transparent'
         }`}
       >
-        <div className="max-w-[1200px] w-full mx-auto px-5 md:px-8 flex items-center justify-between">
+        <div className="max-w-[1200px] w-full mx-auto px-4 sm:px-5 md:px-8 flex items-center justify-between gap-3">
           {/* Logo & Brand */}
           <Link
             href="/"
-            className="flex items-center gap-3 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yimi-green-500 rounded-lg"
+            className="flex items-center gap-2.5 sm:gap-3 min-w-0 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yimi-green-500 rounded-lg"
           >
-            <div className="relative w-11 h-11 shrink-0 transition-transform duration-200 group-hover:scale-105 flex items-center justify-center">
+            <div className="relative w-10 h-10 sm:w-11 sm:h-11 shrink-0 transition-transform duration-200 group-hover:scale-105 flex items-center justify-center">
               <Image
                 src={logoUrl}
-                alt={`Logo ${singkatan}`}
+                alt={`Logo ${namaYayasan}`}
                 width={44}
                 height={44}
                 priority
@@ -83,11 +91,11 @@ export function Navbar() {
                 className="w-full h-full object-contain"
               />
             </div>
-            <div className="flex flex-col">
+            <div className="flex flex-col min-w-0">
               <span className="font-extrabold text-base md:text-lg tracking-tight text-yimi-blue-800 leading-tight">
                 {singkatan}
               </span>
-              <span className="text-[11px] font-semibold text-neutral-500 tracking-wider uppercase hidden sm:block">
+              <span className="text-[10px] sm:text-[11px] font-semibold text-yimi-blue-700 tracking-wide uppercase truncate leading-tight">
                 {namaYayasan}
               </span>
             </div>
@@ -118,7 +126,7 @@ export function Navbar() {
           </nav>
 
           {/* Right Action: Donasi Button (Desktop) & Hamburger (Mobile) */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <Button
               href="/donasi"
               variant="secondary"
@@ -133,11 +141,11 @@ export function Navbar() {
             <button
               type="button"
               onClick={() => setIsMobileOpen(!isMobileOpen)}
-              className="lg:hidden p-2 rounded-xl text-yimi-blue-800 hover:bg-yimi-blue-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yimi-green-500"
+              className="lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-yimi-blue-800 hover:bg-yimi-blue-50 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yimi-green-500"
               aria-label={isMobileOpen ? 'Tutup Menu' : 'Buka Menu'}
               aria-expanded={isMobileOpen}
             >
-              {isMobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+              {isMobileOpen ? <X className="w-6 h-6" aria-hidden="true" /> : <Menu className="w-6 h-6" aria-hidden="true" />}
             </button>
           </div>
         </div>
@@ -162,12 +170,12 @@ export function Navbar() {
       >
         <div className="flex flex-col">
           {/* Mobile Header */}
-          <div className="flex items-center justify-between pb-6 border-b border-neutral-100">
-            <div className="flex items-center gap-2.5">
+          <div className="flex items-center justify-between gap-2 pb-6 border-b border-neutral-100">
+            <div className="flex items-center gap-2.5 min-w-0">
               <div className="relative w-9 h-9 shrink-0 flex items-center justify-center">
                 <Image
                   src={logoUrl}
-                  alt={`Logo ${singkatan}`}
+                  alt={`Logo ${namaYayasan}`}
                   width={36}
                   height={36}
                   // unoptimized: samakan dengan logo hero — file statis langsung.
@@ -175,15 +183,20 @@ export function Navbar() {
                   className="w-full h-full object-contain"
                 />
               </div>
-              <span className="font-extrabold text-lg text-yimi-blue-800">{singkatan}</span>
+              <div className="flex flex-col min-w-0">
+                <span className="font-extrabold text-base text-yimi-blue-800 leading-tight">{singkatan}</span>
+                <span className="text-[10px] font-semibold text-yimi-blue-700 uppercase truncate leading-tight">
+                  {namaYayasan}
+                </span>
+              </div>
             </div>
             <button
               type="button"
               onClick={() => setIsMobileOpen(false)}
-              className="p-2 rounded-lg text-neutral-500 hover:bg-neutral-100 transition-colors"
+              className="min-w-[44px] min-h-[44px] shrink-0 flex items-center justify-center rounded-lg text-neutral-600 hover:bg-neutral-100 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yimi-green-500"
               aria-label="Tutup Menu"
             >
-              <X className="w-6 h-6" />
+              <X className="w-6 h-6" aria-hidden="true" />
             </button>
           </div>
 

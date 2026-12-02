@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import sitemap from '@/app/sitemap';
+import { getSiteUrl } from '@/lib/seo';
 
 const INDEXNOW_KEY = 'b7a9f24c3d8146e5912854ef0291ba3d';
-const HOST = 'yimi.my.id';
+const HOST = new URL(getSiteUrl()).host;
 
 /**
  * Endpoint pemicu submit batch URL ke IndexNow (Bing, Yandex, Naver).
@@ -48,10 +49,10 @@ export async function GET(req: NextRequest) {
       submittedUrlsCount: urlList.length,
       timestamp: new Date().toISOString(),
     });
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('Error submitting to IndexNow:', err);
     return NextResponse.json(
-      { error: err?.message || 'Failed to submit IndexNow' },
+      { error: err instanceof Error ? err.message : 'Failed to submit IndexNow' },
       { status: 500 }
     );
   }

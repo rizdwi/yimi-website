@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
-import { constructMetadata } from '@/lib/seo';
-import ProgramIndexPage from './content';
+import { constructMetadata, getSiteUrl } from '@/lib/seo';
+import ProgramIndexPage, { type ProgramDetailItem } from './content';
 import { getPrograms } from '@/lib/home-data';
 import { BreadcrumbJsonLd } from '@/components/seo/BreadcrumbJsonLd';
 
@@ -16,7 +16,7 @@ export const metadata: Metadata = constructMetadata({
 export default async function Page() {
   const programs = await getPrograms();
 
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://yimi.my.id';
+  const baseUrl = getSiteUrl();
   const itemListJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
@@ -41,7 +41,7 @@ export default async function Page() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListJsonLd) }}
       />
-      <ProgramIndexPage initialPrograms={programs as any} />
+      <ProgramIndexPage initialPrograms={programs as ProgramDetailItem[]} />
     </>
   );
 }

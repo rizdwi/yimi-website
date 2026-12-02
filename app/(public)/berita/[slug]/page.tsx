@@ -7,7 +7,7 @@ import { Calendar, User, ArrowLeft, BookOpen, ArrowRight } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
 import { formatTanggal } from '@/lib/format';
-import { constructMetadata } from '@/lib/seo';
+import { constructMetadata, getSiteUrl } from '@/lib/seo';
 import { supabase } from '@/lib/supabase';
 import newsData from '@/content/news/index.json';
 import siteData from '@/content/site.json';
@@ -164,9 +164,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const article = await getArticle(slug);
 
   if (!article) {
-    return {
-      title: 'Artikel Tidak Ditemukan - YIMI',
-    };
+    return constructMetadata({
+      title: 'Artikel Tidak Ditemukan',
+      noIndex: true,
+    });
   }
 
   let publishedTime: string | undefined;
@@ -198,7 +199,7 @@ export default async function BeritaDetailPage({ params }: Props) {
   const relatedArticles = await getRelatedArticles(article.slug);
 
   // Schema.org NewsArticle: membantu Google memahami artikel sebagai berita.
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://yimi.my.id';
+  const baseUrl = getSiteUrl();
   const articleImage = article.gambar.startsWith('http')
     ? article.gambar
     : `${baseUrl}${article.gambar}`;
@@ -219,8 +220,14 @@ export default async function BeritaDetailPage({ params }: Props) {
     author: { '@type': 'Organization', name: article.penulis },
     publisher: {
       '@type': 'Organization',
+      '@id': `${baseUrl}/#yayasan`,
       name: siteData.namaLengkap,
-      logo: { '@type': 'ImageObject', url: `${baseUrl}/logo/logo-yimi.svg` },
+      logo: {
+        '@type': 'ImageObject',
+        url: `${baseUrl}/icon.png`,
+        width: 512,
+        height: 512,
+      },
     },
     mainEntityOfPage: `${baseUrl}/berita/${article.slug}`,
   };

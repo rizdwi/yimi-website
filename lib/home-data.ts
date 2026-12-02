@@ -23,6 +23,7 @@ import kajianFallback from '@/content/kajian.json';
 import { saringKajianAktif } from '@/lib/kajian';
 import { formatRupiah } from '@/lib/format';
 import { extractGalleryFromPost } from '@/lib/news';
+import { KajianItem } from '@/lib/types';
 
 export type HomeHeroContent = {
   tagline: string;
@@ -294,7 +295,7 @@ async function getCampaign(): Promise<Record<string, unknown> | null> {
 }
 
 // ---- kajian ----
-async function getKajian(): Promise<unknown[]> {
+export async function getActiveKajian(): Promise<KajianItem[]> {
   try {
     const { data, error } = await supabase
       .from('jadwal_kajian')
@@ -302,13 +303,13 @@ async function getKajian(): Promise<unknown[]> {
       .order('tanggal', { ascending: true })
       .limit(200);
     if (!error && data) {
-      const aktif = saringKajianAktif(data as { tanggal?: string }[]);
+      const aktif = saringKajianAktif(data as KajianItem[]);
       if (aktif.length > 0) return aktif;
     }
   } catch {
     /* abaikan — fallback di bawah */
   }
-  return saringKajianAktif(kajianFallback as { tanggal?: string }[]);
+  return saringKajianAktif(kajianFallback as unknown as KajianItem[]);
 }
 
 // ---- berita (SLIM: hanya 3 kartu beranda, tanpa isi lengkap & tanpa
@@ -409,7 +410,7 @@ export async function getHomeData(): Promise<HomeData> {
       getHalamanKonten('tentang'),
       getPrograms(),
       getCampaign(),
-      getKajian(),
+      getActiveKajian(),
       getNews(),
       getGallery(),
     ]);

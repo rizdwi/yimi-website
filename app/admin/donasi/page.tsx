@@ -302,7 +302,11 @@ export default function AdminDonasiPage() {
             <Filter className="w-3.5 h-3.5 text-neutral-400" />
             <select
               value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value as any)}
+              onChange={(e) =>
+                setStatusFilter(
+                  e.target.value as 'all' | 'menunggu' | 'terverifikasi' | 'ditolak'
+                )
+              }
               className="bg-transparent text-xs font-semibold text-neutral-700 focus:outline-hidden cursor-pointer"
             >
               <option value="all">Semua Status</option>

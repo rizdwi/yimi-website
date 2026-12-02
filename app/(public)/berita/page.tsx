@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { constructMetadata } from '@/lib/seo';
+import { constructMetadata, getSiteUrl } from '@/lib/seo';
 import BeritaPage from './content';
 import { getAllNews } from '@/lib/news';
 import { BreadcrumbJsonLd } from '@/components/seo/BreadcrumbJsonLd';
@@ -18,7 +18,7 @@ export const metadata: Metadata = constructMetadata({
 export default async function Page() {
   const news = await getAllNews();
 
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://yimi.my.id';
+  const baseUrl = getSiteUrl();
   const collectionJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',

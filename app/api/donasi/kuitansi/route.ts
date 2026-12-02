@@ -39,30 +39,32 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    let parsed: Record<string, any> = {};
+    let parsed: Record<string, unknown> = {};
     try {
       if (data.pesan && data.pesan.startsWith('{')) {
-        parsed = JSON.parse(data.pesan);
+        parsed = JSON.parse(data.pesan) as Record<string, unknown>;
       }
     } catch {
       // fallback
     }
 
-    const isAnon = !!parsed.is_anonim;
+    const str = (key: string) =>
+      typeof parsed[key] === 'string' ? (parsed[key] as string) : '';
+    const isAnon = Boolean(parsed.is_anonim);
     const namaTampil = isAnon
       ? 'Hamba Allah'
-      : (parsed.nama_asli || data.nama || 'Muhsinin YIMI').replace(/\s*\(Anonim.*?\)/i, '');
+      : (str('nama_asli') || data.nama || 'Muhsinin YIMI').replace(/\s*\(Anonim.*?\)/i, '');
 
     return NextResponse.json(
       {
         found: true,
         receipt: {
-          ref_id: parsed.ref_id || refParam,
+          ref_id: str('ref_id') || refParam,
           nama: namaTampil,
-          program: parsed.program || data.kategori.replace('Konfirmasi Donasi: ', '') || 'Pembebasan Lahan Wakaf YIMI',
+          program: str('program') || data.kategori.replace('Konfirmasi Donasi: ', '') || 'Pembebasan Lahan Wakaf YIMI',
           nominal: Number(parsed.nominal) || 0,
-          tanggal: parsed.tanggal_transfer || (data.created_at ? data.created_at.split('T')[0] : ''),
-          bank: parsed.bank_tujuan || 'Bank Syariah Indonesia (BSI)',
+          tanggal: str('tanggal_transfer') || (data.created_at ? data.created_at.split('T')[0] : ''),
+          bank: str('bank_tujuan') || 'Bank Syariah Indonesia (BSI)',
           status: data.status === 'terverifikasi' ? 'terverifikasi' : 'menunggu',
         },
       },

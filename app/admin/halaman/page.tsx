@@ -17,6 +17,7 @@ import {
   Compass,
 } from 'lucide-react';
 import { QuoteEditor, QuoteData } from '@/components/admin/QuoteEditor';
+import aboutData from '@/content/about.json';
 
 interface PengurusItem {
   jabatan: string;
@@ -63,9 +64,7 @@ export default function AdminHalamanPage() {
     sumber: 'HR. Malik dalam Al-Muwaththa\' No. 1594',
     tipe: 'hadits',
   });
-  const [sejarahTeks, setSejarahTeks] = useState(
-    'Yayasan Insan Muslim Istiqomah (YIMI) berawal dari majelis taklim kajian sunnah dan kepedulian bersama akan pentingnya sarana pendidikan Islam generasi dini di Kota Depok pada tahun 2023. Seiring berjalannya waktu, amanah umat berkembang hingga diresmikan secara legal formal melalui SK Kemenkumham RI Nomor AHU-0012345.AH.01.04.Tahun 2023.'
-  );
+  const [sejarahTeks, setSejarahTeks] = useState(aboutData.sejarah.teks);
   const [pengurusList, setPengurusList] = useState<PengurusItem[]>([
     {
       jabatan: 'Dewan Pembina',

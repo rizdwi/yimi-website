@@ -5,7 +5,7 @@ import KontakPage from './content';
 
 // Metadata unik per halaman (wajib: satu title & description unik, canonical).
 export const metadata: Metadata = constructMetadata({
-  title: 'Hubungi Kami — Sekretariat & Kontak Yayasan YIMI',
+  title: 'Hubungi Kami: Sekretariat & Kontak',
   description:
     'Hubungi YIMI: alamat sekretariat, WhatsApp, dan email untuk donasi, pendaftaran TK Islam, dan kerja sama dakwah di Cikampek, Karawang.',
   canonical: '/kontak',

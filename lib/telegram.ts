@@ -23,14 +23,22 @@ export async function getTelegramConfig(): Promise<TelegramSettings> {
       .limit(1)
       .single();
 
+    const sosmedRecord =
+      data?.sosmed && typeof data.sosmed === 'object'
+        ? (data.sosmed as Record<string, unknown>)
+        : null;
     const botToken =
       (data?.telegram_bot_token as string) ||
-      ((data?.sosmed as any)?.telegram_bot_token as string) ||
+      (typeof sosmedRecord?.telegram_bot_token === 'string'
+        ? sosmedRecord.telegram_bot_token
+        : '') ||
       envToken ||
       '';
     const chatId =
       (data?.telegram_chat_id as string) ||
-      ((data?.sosmed as any)?.telegram_chat_id as string) ||
+      (typeof sosmedRecord?.telegram_chat_id === 'string'
+        ? sosmedRecord.telegram_chat_id
+        : '') ||
       envChatId ||
       '';
 

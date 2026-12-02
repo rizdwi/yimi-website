@@ -5,12 +5,121 @@ import { VisitorTracker } from '@/components/analytics/VisitorTracker';
 import { SiteSettingsProvider } from '@/context/SiteSettingsContext';
 import { supabase } from '@/lib/supabase';
 import { SiteSettings } from '@/lib/types';
+import { getSiteUrl } from '@/lib/seo';
+import siteData from '@/content/site.json';
 
 // ISR 60 dtk: HTML di-cache di edge agar TTFB cepat. Cache dijaga tetap
 // hangat oleh warmer cron `yimi-warm` (tiap 5 mnt, seperti MajelisKu) —
 // jadi 60 dtk cukup dan perubahan CMS tampil dalam hitungan menit, tanpa
 // perlu menaikkan revalidate ke 1 jam.
 export const revalidate = 60;
+
+const baseUrl = getSiteUrl();
+
+const alamatYayasan = {
+  '@type': 'PostalAddress',
+  streetAddress:
+    'Perum Bumi Cikampek Baru Blok B3 No. 10, RT 002/RW 007, Desa Balonggandu, Kecamatan Jatisari',
+  addressLocality: 'Karawang',
+  addressRegion: 'Jawa Barat',
+  postalCode: '41373',
+  addressCountry: 'ID',
+};
+
+// Koordinat pin Google Maps resmi (Plus Code JG76+25 Balonggandu).
+const geoYayasan = {
+  '@type': 'GeoCoordinates',
+  latitude: -6.3874379,
+  longitude: 107.510405,
+};
+
+const mapsUrl = 'https://maps.google.com/maps?q=-6.3874379,107.510405';
+
+// Entitas organisasi untuk halaman publik (schema WebSite dipasang khusus
+// di homepage app/(public)/page.tsx sesuai panduan Google Site Names).
+const organizationJsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': ['NGO', 'Place', 'LocalBusiness'],
+      '@id': `${baseUrl}/#yayasan`,
+      name: siteData.namaLengkap,
+      alternateName: siteData.singkatan,
+      url: `${baseUrl}/`,
+      logo: {
+        '@type': 'ImageObject',
+        url: `${baseUrl}/icon.png`,
+        width: 512,
+        height: 512,
+      },
+      image: `${baseUrl}/images/og-default.jpg`,
+      slogan: siteData.tagline,
+      description: siteData.deskripsi,
+      email: siteData.kontak.email,
+      telephone: siteData.kontak.whatsapp.replace(/[^+\d]/g, ''),
+      priceRange: 'Infaq / Sukarela',
+      currenciesAccepted: 'IDR',
+      paymentAccepted: 'Bank Transfer',
+      openingHoursSpecification: [
+        {
+          '@type': 'OpeningHoursSpecification',
+          dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+          opens: '08:00',
+          closes: '17:00',
+        },
+      ],
+      address: alamatYayasan,
+      geo: geoYayasan,
+      hasMap: mapsUrl,
+      areaServed: [
+        { '@type': 'City', name: 'Cikampek' },
+        { '@type': 'City', name: 'Karawang' },
+        { '@type': 'City', name: 'Jatisari' },
+        { '@type': 'City', name: 'Cilamaya' },
+        { '@type': 'AdministrativeArea', name: 'Jawa Barat' },
+      ],
+      contactPoint: {
+        '@type': 'ContactPoint',
+        telephone: siteData.kontak.whatsapp.replace(/[^+\d]/g, ''),
+        contactType: 'customer service',
+        areaServed: 'ID',
+        availableLanguage: ['Indonesian', 'Arabic'],
+      },
+      sameAs: [
+        siteData.sosmed.instagram,
+        'https://www.instagram.com/yayasaninsanmuslimistiqamah',
+        siteData.sosmed.facebook,
+        siteData.sosmed.telegram,
+        siteData.sosmed.youtube,
+      ],
+    },
+    {
+      '@type': 'EducationalOrganization',
+      '@id': `${baseUrl}/program/tk-paud#sekolah`,
+      name: 'TK Islam Insan Muslim Istiqomah',
+      url: `${baseUrl}/program/tk-paud`,
+      logo: {
+        '@type': 'ImageObject',
+        url: `${baseUrl}/icon.png`,
+        width: 512,
+        height: 512,
+      },
+      image: `${baseUrl}/images/banners/tk-paud.webp`,
+      description:
+        'TK Islam di Cikampek, Karawang: pendidikan anak usia dini dengan kurikulum dan adab islami.',
+      parentOrganization: { '@id': `${baseUrl}/#yayasan` },
+      address: alamatYayasan,
+      geo: geoYayasan,
+      hasMap: mapsUrl,
+      areaServed: [
+        { '@type': 'City', name: 'Cikampek' },
+        { '@type': 'City', name: 'Karawang' },
+        { '@type': 'City', name: 'Jatisari' },
+        { '@type': 'City', name: 'Cilamaya' },
+      ],
+    },
+  ],
+};
 
 export default async function PublicLayout({
   children,
@@ -47,6 +156,10 @@ export default async function PublicLayout({
   return (
     <>
       <link rel="preload" as="image" href={logoUrl} fetchPriority="high" />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
+      />
       <SiteSettingsProvider initialSettings={initialSettings}>
         <VisitorTracker />
         <Navbar />

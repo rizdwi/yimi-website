@@ -16,7 +16,7 @@ export async function GET() {
     }
 
     const feed = (data || []).map((item) => {
-      let parsed = {
+      const parsed = {
         nama_tampil: item.nama.replace(/\s*\(Anonim.*?\)/i, ''),
         is_anonim: item.nama.includes('(Anonim'),
         program: item.kategori.replace('Konfirmasi Donasi: ', ''),

@@ -23,16 +23,31 @@ import { KajianItem } from '@/lib/types';
 import { saringKajianAktif, tanggalHariIniWIB } from '@/lib/kajian';
 import kajianProgramData from '@/content/programs/kajian.json';
 
-export default function KajianProgramPage() {
+export default function KajianProgramPage({
+  initialKajian = [],
+}: {
+  initialKajian?: KajianItem[];
+}) {
   const [programData, setProgramData] = useState({
     judul: kajianProgramData.judul,
     subjudul: kajianProgramData.subjudul,
     deskripsi: kajianProgramData.deskripsi,
   });
-  // CMS adalah sumber kebenaran untuk jadwal: mulai kosong, isi dari API.
-  const [kajianList, setKajianList] = useState<KajianItem[]>([]);
+  // Jadwal awal dirender server agar terindeks crawler, lalu disegarkan dari API CMS.
+  const [kajianList, setKajianList] = useState<KajianItem[]>(initialKajian);
   const [activeFlyer, setActiveFlyer] = useState<{ url: string; tema: string } | null>(null);
   const todayStr = tanggalHariIniWIB();
+
+  useEffect(() => {
+    if (!activeFlyer) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setActiveFlyer(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [activeFlyer]);
 
   useEffect(() => {
     async function fetchProgramData() {
@@ -327,9 +342,10 @@ export default function KajianProgramPage() {
                 <button
                   type="button"
                   onClick={() => setActiveFlyer(null)}
-                  className="p-1 rounded-lg hover:bg-neutral-100 text-neutral-500 cursor-pointer"
+                  aria-label="Tutup flyer kajian"
+                  className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg hover:bg-neutral-100 text-neutral-600 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yimi-green-500"
                 >
-                  <X className="w-4 h-4" />
+                  <X className="w-4 h-4" aria-hidden="true" />
                 </button>
               </div>
               <div className="relative w-full aspect-3/4 max-h-[75vh] bg-neutral-950">

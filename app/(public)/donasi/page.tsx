@@ -5,9 +5,9 @@ import DonasiPage from './content';
 
 // Metadata unik per halaman (wajib: satu title & description unik, canonical).
 export const metadata: Metadata = constructMetadata({
-  title: 'Donasi, Infaq & Wakaf Resmi Yayasan YIMI',
+  title: 'Donasi, Infaq & Wakaf Resmi',
   description:
-    'Salurkan donasi, infaq, dan wakaf melalui Yayasan Insan Muslim Istiqomah (YIMI) — amanah untuk dakwah sunnah di Cikampek, Karawang.',
+    'Salurkan donasi, infaq, dan wakaf melalui Yayasan Insan Muslim Istiqomah (YIMI), amanah untuk dakwah sunnah di Cikampek, Karawang.',
   canonical: '/donasi',
 });
 

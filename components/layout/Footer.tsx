@@ -64,7 +64,7 @@ export function Footer() {
                   {singkatan}
                 </span>
                 <span className="text-xs font-semibold text-blue-200 uppercase tracking-wider">
-                  Yayasan Dakwah &amp; Pendidikan
+                  {namaYayasan || siteData.namaLengkap}
                 </span>
               </div>
             </div>

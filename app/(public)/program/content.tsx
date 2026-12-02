@@ -25,7 +25,7 @@ const iconMap = {
   Heart,
 };
 
-interface ProgramDetailItem {
+export interface ProgramDetailItem {
   id: string;
   slug: string;
   judul: string;

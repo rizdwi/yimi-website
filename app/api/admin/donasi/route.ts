@@ -19,33 +19,35 @@ export async function GET(req: NextRequest) {
     }
 
     const items = (data || []).map((row) => {
-      let parsedPayload: Record<string, any> = {};
+      let parsedPayload: Record<string, unknown> = {};
       try {
         if (row.pesan && row.pesan.startsWith('{')) {
-          parsedPayload = JSON.parse(row.pesan);
+          parsedPayload = JSON.parse(row.pesan) as Record<string, unknown>;
         }
       } catch {
         // fallback
       }
 
-      const isAnon = !!parsedPayload.is_anonim;
+      const isAnon = Boolean(parsedPayload.is_anonim);
       const statusRaw = row.status || 'menunggu';
       const statusNormalized = (statusRaw === 'baru' ? 'menunggu' : statusRaw);
+      const str = (key: string) =>
+        typeof parsedPayload[key] === 'string' ? (parsedPayload[key] as string) : '';
 
       return {
         id: row.id,
-        ref_id: parsedPayload.ref_id || `YIMI-${row.id.substring(0, 8).toUpperCase()}`,
-        nama: parsedPayload.nama_tampil || (isAnon ? 'Hamba Allah' : row.nama.replace(/\s*\(Anonim.*?\)/i, '')),
-        nama_asli: parsedPayload.nama_asli || row.nama.replace(/\s*\(Anonim.*?\)/i, ''),
+        ref_id: str('ref_id') || `YIMI-${row.id.substring(0, 8).toUpperCase()}`,
+        nama: str('nama_tampil') || (isAnon ? 'Hamba Allah' : row.nama.replace(/\s*\(Anonim.*?\)/i, '')),
+        nama_asli: str('nama_asli') || row.nama.replace(/\s*\(Anonim.*?\)/i, ''),
         is_anonim: isAnon,
-        email: parsedPayload.email || '',
-        whatsapp: parsedPayload.whatsapp || row.kontak,
-        program: parsedPayload.program || row.kategori.replace('Konfirmasi Donasi: ', ''),
+        email: str('email'),
+        whatsapp: str('whatsapp') || row.kontak,
+        program: str('program') || row.kategori.replace('Konfirmasi Donasi: ', ''),
         nominal: Number(parsedPayload.nominal) || 0,
-        bank_tujuan: parsedPayload.bank_tujuan || 'BSI',
-        tanggal_transfer: parsedPayload.tanggal_transfer || (row.created_at ? row.created_at.split('T')[0] : ''),
-        bukti_transfer_url: parsedPayload.bukti_transfer_url || null,
-        doa: parsedPayload.doa || '',
+        bank_tujuan: str('bank_tujuan') || 'BSI',
+        tanggal_transfer: str('tanggal_transfer') || (row.created_at ? row.created_at.split('T')[0] : ''),
+        bukti_transfer_url: str('bukti_transfer_url') || null,
+        doa: str('doa'),
         status: statusNormalized,
         dibaca: !!row.dibaca,
         catatan_internal: row.catatan_internal || '',

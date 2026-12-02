@@ -1,6 +1,10 @@
 import { Metadata } from 'next';
 import siteData from '@/content/site.json';
 
+export function getSiteUrl(): string {
+  return (process.env.NEXT_PUBLIC_SITE_URL || 'https://yimi.my.id').replace(/\/+$/, '');
+}
+
 export function constructMetadata({
   title,
   description = siteData.deskripsi,
@@ -20,19 +24,23 @@ export function constructMetadata({
   /** Tanggal terbit ISO untuk artikel, mis. '2026-10-11'. */
   publishedTime?: string;
 } = {}): Metadata {
-  // Format judul: jika judul belum memiliki nama lengkap yayasan, sertakan
-  // "Yayasan Insan Muslim Istiqomah" agar Google SERP dan Site Name mengenalinya secara konsisten.
+  // Format judul konsisten memakai nama resmi yayasan tanpa menempelkan domain
+  // mentah agar Google Site Name tidak jatuh ke fallback nama domain.
   let fullTitle: string;
   if (!title) {
-    fullTitle = `${siteData.namaLengkap} — Yayasan Islam Karawang | yimi.my.id`;
+    fullTitle = `${siteData.namaLengkap} | Yayasan Islam Karawang`;
   } else if (title.includes(siteData.namaLengkap)) {
-    fullTitle = title.includes('yimi.my.id') ? title : `${title} | yimi.my.id`;
+    fullTitle = title;
   } else {
     fullTitle = `${title} | ${siteData.namaLengkap}`;
   }
 
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://yimi.my.id';
-  const canonicalUrl = canonical ? `${baseUrl}${canonical.startsWith('/') ? canonical : `/${canonical}`}` : undefined;
+  const baseUrl = getSiteUrl();
+  const canonicalUrl = canonical
+    ? canonical === '/'
+      ? `${baseUrl}/`
+      : `${baseUrl}${canonical.startsWith('/') ? canonical : `/${canonical}`}`
+    : undefined;
 
   return {
     metadataBase: new URL(baseUrl),

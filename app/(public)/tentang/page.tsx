@@ -327,7 +327,7 @@ export default async function TentangPage() {
               </p>
               <div className="border-t border-neutral-200/80 pt-4 mt-6 flex items-center justify-between text-xs text-neutral-500">
                 <span>Legalitas Yayasan Terdaftar Resmi Kemenkumham RI</span>
-                <span className="font-semibold text-yimi-blue-600">Kota Depok, Jawa Barat</span>
+                <span className="font-semibold text-yimi-blue-600">Kabupaten Karawang, Jawa Barat</span>
               </div>
             </div>
           </div>

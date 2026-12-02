@@ -6,9 +6,10 @@ import { ProgramCards } from '@/components/sections/ProgramCards';
 import { LandBanner } from '@/components/sections/LandBanner';
 import { LatestNews } from '@/components/sections/LatestNews';
 import { HomeFaq } from '@/components/sections/HomeFaq';
-import { constructMetadata } from '@/lib/seo';
+import { constructMetadata, getSiteUrl } from '@/lib/seo';
 import { getHomeData } from '@/lib/home-data';
 import { FaqJsonLd } from '@/components/seo/FaqJsonLd';
+import siteData from '@/content/site.json';
 
 const KajianSchedule = dynamic(() =>
   import('@/components/sections/KajianSchedule').then((m) => m.KajianSchedule)
@@ -23,17 +24,36 @@ const ContactCta = dynamic(() =>
 export const revalidate = 60;
 
 export const metadata: Metadata = constructMetadata({
-  title: 'Yayasan Insan Muslim Istiqomah — Yayasan Islam Karawang',
+  title: 'Yayasan Insan Muslim Istiqomah | Yayasan Islam Karawang',
   description:
-    'Yayasan Insan Muslim Istiqomah (YIMI) — yayasan dakwah Islam bermanhaj Salafus Shalih di Karawang & Cikampek. Pusat kajian sunnah, TK Islam Karawang, dan wakaf pembebasan lahan.',
+    'Yayasan Insan Muslim Istiqomah (YIMI): yayasan dakwah Islam bermanhaj Salafus Shalih di Karawang & Cikampek. Pusat kajian sunnah, TK Islam Karawang, dan wakaf pembebasan lahan.',
   canonical: '/',
 });
+
+const baseUrl = getSiteUrl();
+
+// Schema WebSite khusus di homepage (aturan resmi Google Site Names).
+// alternateName hanya memakai variasi brand resmi, tanpa nama domain mentah.
+const websiteJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  '@id': `${baseUrl}/#website`,
+  url: `${baseUrl}/`,
+  name: siteData.namaLengkap,
+  alternateName: [siteData.singkatan, 'Insan Muslim Istiqomah'],
+  publisher: { '@id': `${baseUrl}/#yayasan` },
+  inLanguage: 'id',
+};
 
 export default async function HomePage() {
   const data = await getHomeData();
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
+      />
       <FaqJsonLd
         faqs={[
           {

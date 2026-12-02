@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { constructMetadata } from '@/lib/seo';
+import { constructMetadata, getSiteUrl } from '@/lib/seo';
 import GaleriPage from './content';
 import { supabase } from '@/lib/supabase';
 import { BreadcrumbJsonLd } from '@/components/seo/BreadcrumbJsonLd';
@@ -44,7 +44,7 @@ async function getGalleryPhotos() {
 export default async function Page() {
   const photos = await getGalleryPhotos();
 
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://yimi.my.id';
+  const baseUrl = getSiteUrl();
   const imageGalleryJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'ImageGallery',

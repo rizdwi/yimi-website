@@ -1,4 +1,5 @@
 import React from 'react';
+import { getSiteUrl } from '@/lib/seo';
 
 export type BreadcrumbItem = {
   name: string;
@@ -12,7 +13,7 @@ export type BreadcrumbItem = {
 export function BreadcrumbJsonLd({ items }: { items: BreadcrumbItem[] }) {
   if (!items || items.length === 0) return null;
 
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://yimi.my.id';
+  const baseUrl = getSiteUrl();
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -21,7 +22,11 @@ export function BreadcrumbJsonLd({ items }: { items: BreadcrumbItem[] }) {
       '@type': 'ListItem',
       position: idx + 1,
       name: b.name,
-      item: b.item.startsWith('http') ? b.item : `${baseUrl}${b.item.startsWith('/') ? b.item : `/${b.item}`}`,
+      item: b.item.startsWith('http')
+        ? b.item
+        : b.item === '/'
+          ? `${baseUrl}/`
+          : `${baseUrl}${b.item.startsWith('/') ? b.item : `/${b.item}`}`,
     })),
   };
 
