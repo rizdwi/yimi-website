@@ -62,6 +62,11 @@ const nextConfig: NextConfig = {
           '/berita/yayasan-islam-karawang-berdakwah-dan-mendidik-sesuai-sunnah-di-tengah-umat',
         permanent: true,
       },
+      {
+        source: '/images/berita/cooking-class-jasuke.jpg',
+        destination: '/images/berita/cooking-class-jasuke.webp',
+        permanent: true,
+      },
     ];
   },
   async headers() {

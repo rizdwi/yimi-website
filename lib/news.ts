@@ -66,6 +66,20 @@ export async function getAllNews(): Promise<NewsListItem[]> {
   }));
 }
 
+const LEGACY_IMAGE_RENAMES: Record<string, string> = {
+  '/images/berita/cooking-class-jasuke.jpg': '/images/berita/cooking-class-jasuke.webp',
+};
+
+function normalizeNewsImagePath(raw?: string | null): string {
+  const trimmed = (raw || '').trim();
+  if (!trimmed) return '';
+  if (LEGACY_IMAGE_RENAMES[trimmed]) return LEGACY_IMAGE_RENAMES[trimmed];
+  if (/^\/images\/banners\/[a-z0-9-]+\.jpg$/i.test(trimmed)) {
+    return trimmed.replace(/\.jpg$/i, '.webp');
+  }
+  return trimmed;
+}
+
 /**
  * Mengekstrak daftar foto galeri/kegiatan dan membersihkan teks isi berita
  * dari penanda internal <!--GALLERY:[...]-->
@@ -85,7 +99,8 @@ export function extractGalleryFromPost(
       if (Array.isArray(parsed) && parsed.length > 0) {
         galeri = parsed
           .filter((u): u is string => typeof u === 'string' && u.trim().length > 0)
-          .map((u) => u.trim());
+          .map((u) => normalizeNewsImagePath(u))
+          .filter(Boolean);
       }
     } catch {
       // Abaikan jika format JSON tidak valid
@@ -94,7 +109,7 @@ export function extractGalleryFromPost(
   }
 
   // 2. Jika ada gambarUtama dan belum ada di dalam galeri, tambahkan di awal
-  const cover = (gambarUtama || '').trim();
+  const cover = normalizeNewsImagePath(gambarUtama);
   if (cover) {
     if (!galeri.includes(cover)) {
       galeri = [cover, ...galeri];
