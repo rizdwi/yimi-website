@@ -67,6 +67,11 @@ const nextConfig: NextConfig = {
         destination: '/images/berita/cooking-class-jasuke.webp',
         permanent: true,
       },
+      {
+        source: '/images/banners/:slug([a-z0-9-]+).jpg',
+        destination: '/images/banners/:slug.webp',
+        permanent: true,
+      },
     ];
   },
   async headers() {
