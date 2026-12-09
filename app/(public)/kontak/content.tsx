@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { PageHero } from '@/components/ui/PageHero';
+import { TurnstileWidget, TURNSTILE_SITE_KEY } from '@/components/ui/TurnstileWidget';
 import { useSiteSettings } from '@/context/SiteSettingsContext';
 import siteData from '@/content/site.json';
 
@@ -51,10 +52,17 @@ export default function KontakPage() {
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [turnstileReset, setTurnstileReset] = useState(0);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (formData.honeypot) return; // Anti-spam bot trap
+
+    if (TURNSTILE_SITE_KEY && !turnstileToken) {
+      setErrorMsg('Harap selesaikan verifikasi keamanan terlebih dahulu.');
+      return;
+    }
 
     setLoading(true);
     setErrorMsg(null);
@@ -67,6 +75,7 @@ export default function KontakPage() {
           kontak: formData.kontak,
           kategori: formData.kategori,
           pesan: formData.pesan,
+          turnstileToken,
         }),
       });
       const data = await res.json();
@@ -79,6 +88,8 @@ export default function KontakPage() {
       setErrorMsg('Gagal mengirimkan pesan. Silakan periksa koneksi internet Anda.');
     } finally {
       setLoading(false);
+      setTurnstileReset((n) => n + 1);
+      setTurnstileToken('');
     }
   };
 
@@ -232,6 +243,8 @@ export default function KontakPage() {
                       type="button"
                       onClick={() => {
                         setSubmitted(false);
+                        setErrorMsg(null);
+                        setTurnstileToken('');
                         setFormData({
                           nama: '',
                           kontak: '',
@@ -334,12 +347,18 @@ export default function KontakPage() {
                       </p>
                     )}
 
+                    <TurnstileWidget
+                      action="contact"
+                      resetTrigger={turnstileReset}
+                      onTokenChange={setTurnstileToken}
+                    />
+
                     <div className="pt-2">
                       <Button
                         type="submit"
                         variant="primary"
                         size="md"
-                        disabled={loading}
+                        disabled={loading || (Boolean(TURNSTILE_SITE_KEY) && !turnstileToken)}
                         className="w-full flex items-center justify-center gap-2"
                       >
                         <Send className="w-4 h-4" />

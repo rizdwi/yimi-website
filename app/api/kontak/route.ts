@@ -3,15 +3,32 @@ import { NextRequest, NextResponse } from 'next/server';
 import { supabaseAdmin as supabase } from '@/lib/supabase-admin';
 import { sendTelegramNotification } from '@/lib/telegram';
 import { escapeTelegramHtml, getClientIp } from '@/lib/security';
+import { verifyTurnstileToken } from '@/lib/turnstile';
 
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
+    if (!body || typeof body !== 'object') {
+      return NextResponse.json({ error: 'Format permintaan tidak valid.' }, { status: 400 });
+    }
 
     // Anti-Spam Honeypot check
     if (body.website_trap || body._hp) {
       // Bot detected silently
       return NextResponse.json({ success: true, message: 'Pesan Anda telah diterima.' });
+    }
+
+    const clientIp = getClientIp(req);
+    const turnstileCheck = await verifyTurnstileToken({
+      token: body.turnstileToken ?? body['cf-turnstile-response'],
+      expectedAction: 'contact',
+      remoteip: clientIp,
+    });
+    if (!turnstileCheck.ok) {
+      return NextResponse.json(
+        { error: 'Verifikasi keamanan gagal atau kedaluwarsa. Silakan ulangi dan kirim kembali.' },
+        { status: 403 }
+      );
     }
 
     const nama = String(body.nama || '').trim().slice(0, 120);
@@ -29,7 +46,7 @@ export async function POST(req: NextRequest) {
     const todayUtc = new Date().toISOString().split('T')[0];
     const ipHash = crypto
       .createHash('sha256')
-      .update(`${getClientIp(req)}:${todayUtc}:yimi-kontak`)
+      .update(`${clientIp}:${todayUtc}:yimi-kontak`)
       .digest('hex')
       .slice(0, 16);
 

@@ -13,6 +13,7 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import { formatRupiah } from '@/lib/format';
+import { TurnstileWidget, TURNSTILE_SITE_KEY } from '@/components/ui/TurnstileWidget';
 import { DonationCertificateModal, DonationReceiptData } from './DonationCertificateModal';
 import { useSiteSettings } from '@/context/SiteSettingsContext';
 import siteData from '@/content/site.json';
@@ -73,6 +74,8 @@ export function DonationConfirmModal({
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState('');
   const [submittedData, setSubmittedData] = useState<DonationReceiptData | null>(null);
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [turnstileReset, setTurnstileReset] = useState(0);
 
   // Certificate Modal State
   const [showCertificate, setShowCertificate] = useState(false);
@@ -91,6 +94,9 @@ export function DonationConfirmModal({
         setIsCustom(true);
         setCustomNominal(defaultNominal.toString());
       }
+    }
+    if (!isOpen) {
+      setTurnstileToken('');
     }
   }, [defaultProgram, defaultNominal, isOpen]);
 
@@ -175,6 +181,11 @@ export function DonationConfirmModal({
       return;
     }
 
+    if (TURNSTILE_SITE_KEY && !turnstileToken) {
+      setFormError('Harap selesaikan verifikasi keamanan terlebih dahulu.');
+      return;
+    }
+
     setSubmitting(true);
 
     try {
@@ -192,6 +203,7 @@ export function DonationConfirmModal({
           bukti_transfer_url: buktiUrl,
           doa: doa.trim(),
           website_trap: websiteTrap,
+          turnstileToken,
         }),
       });
 
@@ -218,6 +230,8 @@ export function DonationConfirmModal({
       setFormError(msg);
     } finally {
       setSubmitting(false);
+      setTurnstileReset((n) => n + 1);
+      setTurnstileToken('');
     }
   };
 
@@ -599,6 +613,13 @@ export function DonationConfirmModal({
                   />
                 </div>
 
+                {/* 7. Verifikasi Keamanan Turnstile */}
+                <TurnstileWidget
+                  action="donation_confirm"
+                  resetTrigger={turnstileReset}
+                  onTokenChange={setTurnstileToken}
+                />
+
                 {/* Submit & Cancel Buttons */}
                 <div className="flex items-center gap-2.5 pt-2">
                   <button
@@ -611,7 +632,7 @@ export function DonationConfirmModal({
                   </button>
                   <button
                     type="submit"
-                    disabled={submitting || uploading}
+                    disabled={submitting || uploading || (Boolean(TURNSTILE_SITE_KEY) && !turnstileToken)}
                     className="flex-1 py-3.5 px-5 rounded-2xl bg-yimi-blue-600 hover:bg-yimi-blue-700 active:bg-yimi-blue-800 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-xs transition disabled:opacity-60 cursor-pointer"
                   >
                     {submitting ? (

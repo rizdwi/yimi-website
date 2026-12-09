@@ -8,6 +8,7 @@ import {
   getClientIp,
   isSafeStorageImageUrl,
 } from '@/lib/security';
+import { verifyTurnstileToken } from '@/lib/turnstile';
 
 function hashIpDaily(rawIp: string): string {
   const todayUtc = new Date().toISOString().split('T')[0];
@@ -21,6 +22,9 @@ function hashIpDaily(rawIp: string): string {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
+    if (!body || typeof body !== 'object') {
+      return NextResponse.json({ error: 'Format permintaan tidak valid.' }, { status: 400 });
+    }
 
     // Anti-Spam Honeypot check
     if (body.website_trap || body._hp) {
@@ -29,6 +33,19 @@ export async function POST(req: NextRequest) {
         ref_id: 'YIMI-REF-0000',
         message: 'Konfirmasi donasi Anda telah kami terima.',
       });
+    }
+
+    const clientIp = getClientIp(req);
+    const turnstileCheck = await verifyTurnstileToken({
+      token: body.turnstileToken ?? body['cf-turnstile-response'],
+      expectedAction: 'donation_confirm',
+      remoteip: clientIp,
+    });
+    if (!turnstileCheck.ok) {
+      return NextResponse.json(
+        { error: 'Verifikasi keamanan gagal atau kedaluwarsa. Silakan ulangi konfirmasi donasi.' },
+        { status: 403 }
+      );
     }
 
     const nama = String(body.nama || '').trim().slice(0, 120);
@@ -62,7 +79,7 @@ export async function POST(req: NextRequest) {
     const randomSuffix = crypto.randomBytes(4).toString('hex').toUpperCase();
     const refId = `YIMI-${dateStr}-${randomSuffix}`;
 
-    const ipHash = hashIpDaily(getClientIp(req));
+    const ipHash = hashIpDaily(clientIp);
 
     // 1. Catat ke tabel kontak_inbox agar admin dapat membaca dan mengelola secara penuh
     const payloadPesan = JSON.stringify({
