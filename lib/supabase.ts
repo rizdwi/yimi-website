@@ -18,7 +18,7 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey);
 // Daftar kolom publik aman dari site_settings (menghindari kebocoran
 // telegram_bot_token, telegram_chat_id, dan updated_by ke HTML/JSON publik).
 export const PUBLIC_SITE_SETTINGS_SELECT =
-  'id,nama_lengkap,singkatan,tagline,whatsapp,email,alamat,maps_embed,jam_operasional,foto_yayasan,logo_yayasan,bank_1_nama,bank_1_rekening,bank_1_an,qris_image,sosmed';
+  'id,nama_lengkap,singkatan,tagline,whatsapp,email,alamat,maps_embed,jam_operasional,foto_yayasan,logo_yayasan,bank_1_nama,bank_1_rekening,bank_1_an,qris_image,qris_string,sosmed';
 
 export function sanitizePublicSosmed(raw: unknown): {
   youtube?: string;

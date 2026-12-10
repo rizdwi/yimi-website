@@ -1760,7 +1760,7 @@ export default function AdminProgramPage() {
                           onChange={(e) =>
                             setProgramMeta({ ...programMeta, target_usia: e.target.value })
                           }
-                          placeholder="Kelompok Bermain (3 – 4 Thn) & TK A/B (4 – 6 Thn)"
+                          placeholder="TK A/B (4 – 6 Thn)"
                           className="w-full text-xs p-2 bg-white border border-[#E3E7EE] rounded-lg"
                         />
                       </div>

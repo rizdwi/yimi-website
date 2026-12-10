@@ -9,11 +9,10 @@ import siteFallback from '@/content/site.json';
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
-// Cache 60 detik di CDN Vercel untuk menghemat bandwidth & menurunkan response latency
 const CACHE_HEADERS = {
-  'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300',
-  'CDN-Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300',
-  'Vercel-CDN-Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300',
+  'Cache-Control': 'no-cache, no-store, must-revalidate',
+  'CDN-Cache-Control': 'no-cache, no-store, must-revalidate',
+  'Vercel-CDN-Cache-Control': 'no-cache, no-store, must-revalidate',
 };
 
 export async function GET() {
@@ -42,7 +41,8 @@ export async function GET() {
             bank_1_nama: siteFallback.donasi.bank,
             bank_1_rekening: siteFallback.donasi.noRekening,
             bank_1_an: siteFallback.donasi.atasNama,
-            qris_image: '',
+            qris_image: siteFallback.donasi.qrisImage,
+            qris_string: siteFallback.donasi.qrisString || '',
           },
         },
         { headers: CACHE_HEADERS }
@@ -69,6 +69,7 @@ export async function GET() {
           bank_1_rekening: data.bank_1_rekening,
           bank_1_an: data.bank_1_an,
           qris_image: data.qris_image,
+          qris_string: data.qris_string,
           sosmed: sanitizePublicSosmed(data.sosmed),
           logo_yayasan: activeLogo,
           foto_yayasan: activeLogo,

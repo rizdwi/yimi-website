@@ -21,14 +21,15 @@ export interface SiteSettings {
   bank_1_rekening: string;
   bank_1_an: string;
   qris_image?: string;
+  qris_string?: string;
+  telegram_bot_token?: string;
+  telegram_chat_id?: string;
   sosmed: {
     youtube?: string;
     instagram?: string;
     telegram?: string;
     facebook?: string;
   };
-  telegram_bot_token?: string;
-  telegram_chat_id?: string;
   updated_at?: string;
   updated_by?: string;
 }

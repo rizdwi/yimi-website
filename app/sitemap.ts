@@ -14,14 +14,24 @@ interface CmsPost {
   updated_at?: string | null;
 }
 
-/** Ambil artikel yang terbit dari CMS (tabel Supabase news_posts). Gagal -> array kosong (fallback lokal). */
+/**
+ * Ambil artikel yang terbit dari CMS (tabel Supabase news_posts). Gagal ->
+ * array kosong (fallback lokal). Timeout eksplisit 8 detik agar build tidak
+ * menggantung bila Supabase tidak terjangkau dari lingkungan build.
+ */
 async function getCmsPosts(): Promise<CmsPost[]> {
   try {
-    const { data, error } = await supabase
+    const query = supabase
       .from('news_posts')
       .select('slug, terbit_pada, created_at, updated_at')
       .eq('status', 'terbit')
       .order('terbit_pada', { ascending: false });
+    const { data, error } = await Promise.race([
+      query,
+      new Promise<never>((_, tolak) =>
+        setTimeout(() => tolak(new Error('Timeout 8 detik mengambil news_posts')), 8000)
+      ),
+    ]);
     if (error || !data) return [];
     return data as CmsPost[];
   } catch {
@@ -37,7 +47,22 @@ function toDate(value?: string | null): Date | undefined {
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = getSiteUrl();
-  const now = new Date();
+
+  // Tanggal perubahan konten terakhir (CMS + artikel lokal). Dipakai sebagai
+  // lastModified halaman statis agar Google tidak menerima stempel "hari ini"
+  // pada setiap pengambilan sitemap — sinyal perubahan harus nyata, dan hanya
+  // bergerak saat ada konten yang benar-benar berubah.
+  const cmsPosts = await getCmsPosts();
+  const contentDates = [
+    ...cmsPosts.flatMap((p) => [p.updated_at, p.terbit_pada, p.created_at]),
+    ...(newsData as { tanggal: string }[]).map((a) => a.tanggal),
+  ]
+    .map(toDate)
+    .filter((d): d is Date => d !== undefined);
+  const now =
+    contentDates.length > 0
+      ? new Date(Math.max(...contentDates.map((d) => d.getTime())))
+      : new Date();
 
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: `${baseUrl}/`, lastModified: now, changeFrequency: 'daily', priority: 1.0 },
@@ -55,7 +80,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
 
   // Gabung artikel lokal + artikel CMS, hilangkan duplikat slug.
-  const cmsPosts = await getCmsPosts();
   const seen = new Set<string>();
   const newsRoutes: MetadataRoute.Sitemap = [];
 
