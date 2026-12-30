@@ -158,8 +158,13 @@ export default async function PublicLayout({
       .limit(1)
       .maybeSingle();
     if (data) {
+      // CMS lama masih menyimpan logo SVG versi lama; arahkan ke logo resmi terbaru.
+      const fixLogo = (v: string | null | undefined) =>
+        v === '/logo/logo-yimi.svg' ? '/logo/logo-yimi.webp' : (v ?? undefined);
       initialSettings = {
         ...data,
+        logo_yayasan: fixLogo(data.logo_yayasan),
+        foto_yayasan: fixLogo(data.foto_yayasan),
         sosmed: sanitizePublicSosmed(data.sosmed),
       };
     }
