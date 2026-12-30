@@ -31,7 +31,7 @@ interface SiteSettingsContextType {
 
 const defaultContext: SiteSettingsContextType = {
   settings: null,
-  logoUrl: '/logo/logo-yimi.svg',
+  logoUrl: '/logo/logo-yimi.webp',
   fotoYayasanUrl: '',
   namaYayasan: siteFallback.namaLengkap,
   singkatan: siteFallback.singkatan,
@@ -87,7 +87,7 @@ export function SiteSettingsProvider({
   const logoUrl =
     settings?.logo_yayasan ||
     settings?.foto_yayasan ||
-    '/logo/logo-yimi.svg';
+    '/logo/logo-yimi.webp';
 
   const fotoYayasanUrl = settings?.foto_yayasan || '';
   const namaYayasan = settings?.nama_lengkap || siteFallback.namaLengkap;
