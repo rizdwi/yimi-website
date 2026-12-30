@@ -124,7 +124,7 @@ const faqJsonLd = {
 
 export default async function TentangPage() {
   let content: AboutContent = aboutData;
-  let logoUrl = '/logo/logo-yimi.svg';
+  let logoUrl = '/logo/logo-yimi.webp';
 
   try {
     const [pageRes, settingsRes] = await Promise.all([
@@ -140,7 +140,8 @@ export default async function TentangPage() {
     }
 
     if (settingsRes.data) {
-      logoUrl = settingsRes.data.logo_yayasan || settingsRes.data.foto_yayasan || '/logo/logo-yimi.svg';
+      const rawLogo = settingsRes.data.logo_yayasan || settingsRes.data.foto_yayasan || '/logo/logo-yimi.webp';
+      logoUrl = rawLogo === '/logo/logo-yimi.svg' ? '/logo/logo-yimi.webp' : rawLogo;
     }
   } catch (err) {
     console.error('Failed to load static page dari Supabase:', err);

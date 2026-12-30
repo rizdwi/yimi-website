@@ -27,11 +27,11 @@ interface MediaItem {
 const SYSTEM_ASSETS: MediaItem[] = [
   {
     id: 'logo-yimi',
-    name: 'logo-yimi.svg',
+    name: 'logo-yimi.webp',
     size: 4200,
     mimetype: 'image/svg+xml',
     created_at: '2026-10-07T00:00:00Z',
-    url: '/logo/logo-yimi.svg',
+    url: '/logo/logo-yimi.webp',
     isSystem: true,
   },
   {

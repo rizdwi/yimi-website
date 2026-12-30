@@ -177,10 +177,12 @@ export default async function PublicLayout({
   // perbaikan audit "Penemuan permintaan LCP" PageSpeed 27 Okt 2026
   // (LCP 4,9 dtk, tanpa preload logo). React 19 menaikkan <link> ini ke
   // <head> dokumen.
-  const logoUrl =
+  const rawLogoUrl =
     initialSettings?.logo_yayasan ||
     initialSettings?.foto_yayasan ||
-    '/logo/logo-yimi.svg';
+    '/logo/logo-yimi.webp';
+  // CMS lama masih menyimpan logo SVG versi lama; arahkan ke logo resmi terbaru.
+  const logoUrl = rawLogoUrl === '/logo/logo-yimi.svg' ? '/logo/logo-yimi.webp' : rawLogoUrl;
 
   return (
     <>

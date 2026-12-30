@@ -35,7 +35,7 @@ export async function GET() {
             alamat: siteFallback.kontak.alamat,
             maps_embed: siteFallback.kontak.mapsEmbed,
             jam_operasional: siteFallback.kontak.jamOperasional,
-            logo_yayasan: '/logo/logo-yimi.svg',
+            logo_yayasan: '/logo/logo-yimi.webp',
             foto_yayasan: null,
             sosmed: siteFallback.sosmed,
             bank_1_nama: siteFallback.donasi.bank,
@@ -51,7 +51,9 @@ export async function GET() {
 
     // Prioritaskan logo_yayasan, fallback ke foto_yayasan atau logo lokal.
     // Hanya kembalikan field publik dari allowlist (tanpa token Telegram / updated_by).
-    const activeLogo = data.logo_yayasan || data.foto_yayasan || '/logo/logo-yimi.svg';
+    const rawLogo = data.logo_yayasan || data.foto_yayasan || '/logo/logo-yimi.webp';
+    // CMS lama masih menyimpan logo SVG versi lama; arahkan ke logo resmi terbaru.
+    const activeLogo = rawLogo === '/logo/logo-yimi.svg' ? '/logo/logo-yimi.webp' : rawLogo;
 
     return NextResponse.json(
       {
@@ -85,7 +87,7 @@ export async function GET() {
           nama_lengkap: siteFallback.namaLengkap,
           singkatan: siteFallback.singkatan,
           tagline: siteFallback.tagline,
-          logo_yayasan: '/logo/logo-yimi.svg',
+          logo_yayasan: '/logo/logo-yimi.webp',
         },
       },
       { headers: CACHE_HEADERS }

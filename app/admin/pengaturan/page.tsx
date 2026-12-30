@@ -257,7 +257,7 @@ export default function AdminSettingsPage() {
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 p-4 rounded-xl border border-dashed border-neutral-300 bg-neutral-50/60">
               <div className="relative w-20 h-20 rounded-xl overflow-hidden bg-white border border-neutral-300 shrink-0 shadow-2xs flex items-center justify-center p-2">
                 <Image
-                  src={settings.logo_yayasan || settings.foto_yayasan || '/logo/logo-yimi.svg'}
+                  src={settings.logo_yayasan || settings.foto_yayasan || '/logo/logo-yimi.webp'}
                   alt="Logo Yayasan"
                   width={72}
                   height={72}
