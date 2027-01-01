@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import {
   Heart,
   Copy,
@@ -9,6 +10,7 @@ import {
   ShieldCheck,
   Building2,
   FileText,
+  FileSearch,
   ArrowRight,
   Award,
 } from 'lucide-react';
@@ -236,14 +238,14 @@ export default function DonasiPage() {
               {/* Card Form Konfirmasi Langsung */}
               <div className="bg-yimi-blue-900 text-white rounded-3xl p-8 flex flex-col gap-5 shadow-lg border border-yimi-blue-800">
                 <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-yimi-yellow-400">
-                  <Award className="w-4 h-4" />
+                  <Award className="w-4 h-4" aria-hidden="true" />
                   <span>Layanan Konfirmasi Online</span>
                 </div>
                 <div>
                   <h3 className="text-xl sm:text-2xl font-black text-white leading-tight">
                     Konfirmasi Transfer &amp; Unduh Kuitansi
                   </h3>
-                  <p className="text-xs text-blue-100/80 leading-relaxed mt-2">
+                  <p className="text-xs text-blue-50/95 leading-relaxed mt-2">
                     Setelah melakukan transfer, isi formulir konfirmasi langsung di sini untuk menerima <b>nomor registrasi</b> dan <b>E-Kuitansi / E-Sertifikat digital</b> resmi yayasan.
                   </p>
                 </div>
@@ -252,9 +254,9 @@ export default function DonasiPage() {
                   <button
                     type="button"
                     onClick={() => handleOpenConfirm()}
-                    className="w-full py-3.5 px-4 rounded-2xl bg-yimi-yellow-500 hover:bg-yimi-yellow-400 text-yimi-blue-950 font-black text-xs sm:text-sm flex items-center justify-center gap-2 shadow-xs transition cursor-pointer"
+                    className="w-full py-3.5 px-4 rounded-2xl bg-yimi-yellow-400 hover:bg-yellow-300 text-yimi-blue-950 font-black text-xs sm:text-sm flex items-center justify-center gap-2 shadow-xs transition cursor-pointer"
                   >
-                    <FileText className="w-4 h-4" />
+                    <FileText className="w-4 h-4" aria-hidden="true" />
                     <span>Buka Formulir Konfirmasi Donasi</span>
                   </button>
 
@@ -264,13 +266,21 @@ export default function DonasiPage() {
                     rel="noopener noreferrer"
                     className="w-full py-3 px-4 rounded-2xl bg-white/10 hover:bg-white/15 text-white font-semibold text-xs flex items-center justify-center gap-2 border border-white/20 transition"
                   >
-                    <MessageCircle className="w-4 h-4 text-emerald-400" />
+                    <MessageCircle className="w-4 h-4 text-emerald-400" aria-hidden="true" />
                     <span>Atau Konfirmasi via WhatsApp Pengurus</span>
                   </a>
+
+                  <Link
+                    href="/kuitansi"
+                    className="w-full py-2.5 px-4 rounded-2xl bg-white/5 hover:bg-white/15 text-blue-50 font-semibold text-xs flex items-center justify-center gap-2 border border-white/15 transition"
+                  >
+                    <FileSearch className="w-4 h-4 text-yimi-yellow-400" aria-hidden="true" />
+                    <span>Cek &amp; Verifikasi Kuitansi Donasi</span>
+                  </Link>
                 </div>
 
-                <div className="pt-2 border-t border-white/10 text-[11px] text-blue-200/70 flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
+                <div className="pt-2 border-t border-white/15 text-[11px] text-blue-100 flex items-center gap-2">
+                  <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" aria-hidden="true" />
                   <span>Tercatat amanah dan terhubung langsung ke notifikasi pengurus yayasan.</span>
                 </div>
               </div>

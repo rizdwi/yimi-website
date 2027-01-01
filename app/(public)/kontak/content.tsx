@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/Button';
 import { PageHero } from '@/components/ui/PageHero';
 import { TurnstileWidget, TURNSTILE_SITE_KEY } from '@/components/ui/TurnstileWidget';
 import { useSiteSettings } from '@/context/SiteSettingsContext';
+import { formatWhatsAppDisplay } from '@/lib/format';
 import siteData from '@/content/site.json';
 
 export default function KontakPage() {
@@ -94,6 +95,7 @@ export default function KontakPage() {
   };
 
   const activeWa = whatsapp || siteData.kontak.whatsapp;
+  const formattedWa = formatWhatsAppDisplay(activeWa);
   const activeEmail = email || siteData.kontak.email;
   const activeAlamat = pageKontak.alamat || alamat || siteData.kontak.alamat;
   const activeJam = pageKontak.jamOperasional || jamOperasional || siteData.kontak.jamOperasional;
@@ -138,7 +140,7 @@ export default function KontakPage() {
               <div className="flex flex-col gap-4">
                 <div className="p-6 rounded-3xl bg-white border border-neutral-200/80 shadow-xs flex items-start gap-4">
                   <div className="w-12 h-12 rounded-2xl bg-yimi-blue-50 text-yimi-blue-600 flex items-center justify-center shrink-0">
-                    <MapPin className="w-6 h-6" />
+                    <MapPin className="w-6 h-6" aria-hidden="true" />
                   </div>
                   <div>
                     <h3 className="text-base font-bold text-yimi-blue-800 mb-1">
@@ -152,7 +154,7 @@ export default function KontakPage() {
 
                 <div className="p-6 rounded-3xl bg-white border border-neutral-200/80 shadow-xs flex items-start gap-4">
                   <div className="w-12 h-12 rounded-2xl bg-yimi-blue-50 text-yimi-blue-600 flex items-center justify-center shrink-0">
-                    <Clock className="w-6 h-6" />
+                    <Clock className="w-6 h-6" aria-hidden="true" />
                   </div>
                   <div>
                     <h3 className="text-base font-bold text-yimi-blue-800 mb-1">
@@ -166,7 +168,7 @@ export default function KontakPage() {
 
                 <div className="p-6 rounded-3xl bg-white border border-neutral-200/80 shadow-xs flex items-start gap-4">
                   <div className="w-12 h-12 rounded-2xl bg-yimi-green-50 text-yimi-green-700 flex items-center justify-center shrink-0">
-                    <MessageCircle className="w-6 h-6" />
+                    <MessageCircle className="w-6 h-6" aria-hidden="true" />
                   </div>
                   <div className="flex-1">
                     <h3 className="text-base font-bold text-yimi-blue-800 mb-1">
@@ -181,23 +183,26 @@ export default function KontakPage() {
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-yimi-blue-600 hover:bg-yimi-blue-800 text-white font-bold text-xs transition-colors"
                     >
-                      <MessageCircle className="w-3.5 h-3.5" />
-                      <span>Chat WhatsApp Pengurus ({activeWa})</span>
+                      <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Chat WhatsApp Pengurus ({formattedWa})</span>
                     </a>
                   </div>
                 </div>
 
                 <div className="p-6 rounded-3xl bg-white border border-neutral-200/80 shadow-xs flex items-start gap-4">
                   <div className="w-12 h-12 rounded-2xl bg-yimi-blue-50 text-yimi-blue-600 flex items-center justify-center shrink-0">
-                    <Mail className="w-6 h-6" />
+                    <Mail className="w-6 h-6" aria-hidden="true" />
                   </div>
                   <div>
                     <h3 className="text-base font-bold text-yimi-blue-800 mb-1">
                       Surel (Email)
                     </h3>
-                    <p className="text-xs sm:text-sm text-neutral-600">
+                    <a
+                      href={`mailto:${activeEmail}`}
+                      className="text-xs sm:text-sm text-neutral-600 hover:text-yimi-blue-700 hover:underline break-all"
+                    >
                       {activeEmail}
-                    </p>
+                    </a>
                   </div>
                 </div>
               </div>
@@ -260,10 +265,11 @@ export default function KontakPage() {
                   </div>
                 ) : (
                   <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-                    {/* Honeypot field (hidden from view) */}
+                    {/* Honeypot field (hidden from view & assistive tech) */}
                     <input
                       type="text"
                       name="_gotcha"
+                      aria-hidden="true"
                       value={formData.honeypot}
                       onChange={(e) =>
                         setFormData({ ...formData, honeypot: e.target.value })
@@ -274,10 +280,14 @@ export default function KontakPage() {
                     />
 
                     <div>
-                      <label className="block text-xs font-bold text-neutral-700 uppercase tracking-wider mb-2">
+                      <label
+                        htmlFor="kontak-nama"
+                        className="block text-xs font-bold text-neutral-700 uppercase tracking-wider mb-2"
+                      >
                         Nama Lengkap <span className="text-yimi-red-600">*</span>
                       </label>
                       <input
+                        id="kontak-nama"
                         type="text"
                         required
                         placeholder="Contoh: Abdullah bin Fulan"
@@ -290,11 +300,15 @@ export default function KontakPage() {
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-neutral-700 uppercase tracking-wider mb-2">
+                      <label
+                        htmlFor="kontak-info"
+                        className="block text-xs font-bold text-neutral-700 uppercase tracking-wider mb-2"
+                      >
                         WhatsApp / Surel (Email){' '}
                         <span className="text-yimi-red-600">*</span>
                       </label>
                       <input
+                        id="kontak-info"
                         type="text"
                         required
                         placeholder="Contoh: 08123456789 atau email@domain.com"
@@ -307,10 +321,14 @@ export default function KontakPage() {
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-neutral-700 uppercase tracking-wider mb-2">
+                      <label
+                        htmlFor="kontak-kategori"
+                        className="block text-xs font-bold text-neutral-700 uppercase tracking-wider mb-2"
+                      >
                         Kategori Keperluan
                       </label>
                       <select
+                        id="kontak-kategori"
                         value={formData.kategori}
                         onChange={(e) =>
                           setFormData({ ...formData, kategori: e.target.value })
@@ -326,10 +344,14 @@ export default function KontakPage() {
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-neutral-700 uppercase tracking-wider mb-2">
+                      <label
+                        htmlFor="kontak-pesan"
+                        className="block text-xs font-bold text-neutral-700 uppercase tracking-wider mb-2"
+                      >
                         Isi Pesan <span className="text-yimi-red-600">*</span>
                       </label>
                       <textarea
+                        id="kontak-pesan"
                         required
                         rows={4}
                         placeholder="Tuliskan pertanyaan atau permohonan informasi Anda di sini..."

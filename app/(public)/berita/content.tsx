@@ -124,14 +124,19 @@ export default function BeritaPage({ initialNews }: { initialNews?: NewsItem[] }
 
             {/* Search Input */}
             <div className="relative w-full md:w-72">
+              <label htmlFor="berita-search-input" className="sr-only">
+                Cari artikel
+              </label>
               <input
-                type="text"
+                id="berita-search-input"
+                type="search"
                 placeholder="Cari artikel..."
+                aria-label="Cari artikel"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full pl-10 pr-4 py-2.5 bg-white border border-neutral-200/90 rounded-xl text-xs text-neutral-800 placeholder-neutral-400 focus:outline-hidden focus:border-yimi-blue-600 shadow-xs"
               />
-              <Search className="w-4 h-4 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
             </div>
           </div>
 
@@ -185,7 +190,8 @@ export default function BeritaPage({ initialNews }: { initialNews?: NewsItem[] }
                         src={item.gambar}
                         alt={item.judul}
                         fill
-                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                        sizes="(max-width: 768px) 92vw, (max-width: 1200px) 46vw, 380px"
+                        loading="lazy"
                         className="object-cover group-hover:scale-105 transition-transform duration-500"
                       />
                       <div className="absolute top-3 left-3">

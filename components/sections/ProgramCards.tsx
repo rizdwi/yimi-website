@@ -117,13 +117,13 @@ export function ProgramCards({ programs }: { programs: unknown[] }) {
                     </div>
                   ) : null}
 
-                  <div className="flex flex-col justify-between flex-1 p-6">
+                  <div className="flex flex-col justify-between flex-1 p-5 sm:p-6">
                     <div>
-                      <div className="flex items-center gap-3 mb-4">
-                        <div className="w-11 h-11 rounded-xl bg-yimi-blue-50 text-yimi-green-700 flex items-center justify-center group-hover:bg-yimi-blue-600 group-hover:text-white transition-colors duration-300 shrink-0">
-                          <IconComponent className="w-5 h-5 stroke-[1.75]" />
+                      <div className="flex items-start gap-3 mb-3.5">
+                        <div className="w-10 h-10 rounded-xl bg-yimi-blue-50 text-yimi-green-700 flex items-center justify-center group-hover:bg-yimi-blue-600 group-hover:text-white transition-colors duration-300 shrink-0 mt-0.5">
+                          <IconComponent className="w-5 h-5 stroke-[1.75]" aria-hidden="true" />
                         </div>
-                        <h3 className="text-lg font-bold text-yimi-blue-800 leading-snug group-hover:text-yimi-blue-600 transition-colors line-clamp-2">
+                        <h3 className="text-[15px] xl:text-base font-bold text-yimi-blue-800 leading-snug group-hover:text-yimi-blue-600 transition-colors line-clamp-3">
                           {item.judul}
                         </h3>
                       </div>
@@ -133,8 +133,8 @@ export function ProgramCards({ programs }: { programs: unknown[] }) {
                       </p>
                     </div>
 
-                    <div className="pt-4 border-t border-neutral-100 flex items-center justify-between">
-                      <span className="text-xs font-semibold text-neutral-500 truncate max-w-[140px]">
+                    <div className="pt-4 border-t border-neutral-100 flex items-center justify-between gap-2">
+                      <span className="text-xs font-semibold text-neutral-600 min-w-0 truncate">
                         {item.highlight}
                       </span>
                       <span

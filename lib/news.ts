@@ -18,6 +18,36 @@ export interface NewsListItem {
   ringkasan: string;
 }
 
+export function normalizeNewsSlug(slug: string): string {
+  return slug === 'y'
+    ? 'yayasan-islam-karawang-berdakwah-dan-mendidik-sesuai-sunnah-di-tengah-umat'
+    : slug;
+}
+
+/**
+ * Menggabungkan artikel dari CMS dengan artikel lokal di content/news/index.json
+ * (tanpa duplikasi slug, diurutkan terbaru lebih dulu) agar sinkron dengan sitemap.xml
+ * dan tidak ada artikel terbit yang menjadi halaman yatim (orphan page).
+ */
+export function mergeNewsWithLocalFallback(cmsList: NewsListItem[]): NewsListItem[] {
+  const seen = new Set<string>(cmsList.map((item) => normalizeNewsSlug(item.slug)));
+  const merged = [...cmsList];
+
+  for (const local of fallbackNews as unknown as NewsListItem[]) {
+    const normalizedSlug = normalizeNewsSlug(local.slug);
+    if (!normalizedSlug || seen.has(normalizedSlug)) continue;
+    seen.add(normalizedSlug);
+    merged.push({
+      ...local,
+      slug: normalizedSlug,
+      views: local.views || 0,
+      likes: local.likes || 0,
+    });
+  }
+
+  return merged.sort((a, b) => (b.tanggal || '').localeCompare(a.tanggal || ''));
+}
+
 /**
  * Mengambil seluruh artikel terbit langsung di Server Component (untuk SSR & SEO).
  * Mengembalikan array artikel lengkap agar Googlebot langsung mengindeks seluruh tautan dan konten.
@@ -31,12 +61,9 @@ export async function getAllNews(): Promise<NewsListItem[]> {
       .order('terbit_pada', { ascending: false });
 
     if (!error && data && data.length > 0) {
-      return data.map((post) => {
+      const cmsItems: NewsListItem[] = data.map((post) => {
         const { cleanIsi, galeri } = extractGalleryFromPost(post.gambar_utama, post.isi);
-        const finalSlug =
-          post.slug === 'y'
-            ? 'yayasan-islam-karawang-berdakwah-dan-mendidik-sesuai-sunnah-di-tengah-umat'
-            : post.slug;
+        const finalSlug = normalizeNewsSlug(post.slug);
         return {
           id: post.id,
           slug: finalSlug,
@@ -53,17 +80,21 @@ export async function getAllNews(): Promise<NewsListItem[]> {
             (cleanIsi ? cleanIsi.slice(0, 160) + '...' : 'Warta kegiatan dan dakwah Yayasan Insan Muslim Istiqomah.'),
         };
       });
+      return mergeNewsWithLocalFallback(cmsItems);
     }
   } catch (err) {
     console.error('Failed to load news for SSR from Supabase:', err);
   }
 
   // Fallback lokal jika database tidak merespons
-  return (fallbackNews as unknown as NewsListItem[]).map((n) => ({
-    ...n,
-    views: n.views || 0,
-    likes: n.likes || 0,
-  }));
+  return (fallbackNews as unknown as NewsListItem[])
+    .map((n) => ({
+      ...n,
+      slug: normalizeNewsSlug(n.slug),
+      views: n.views || 0,
+      likes: n.likes || 0,
+    }))
+    .sort((a, b) => (b.tanggal || '').localeCompare(a.tanggal || ''));
 }
 
 const LEGACY_IMAGE_RENAMES: Record<string, string> = {

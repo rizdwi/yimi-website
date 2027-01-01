@@ -20,6 +20,29 @@ interface ArticleInteractionsProps {
   variant?: 'full' | 'meta-bar';
 }
 
+type ArticleStatsState = {
+  views: number;
+  likes: number;
+  hasLiked: boolean;
+  loaded: boolean;
+};
+
+const statsStore = new Map<string, ArticleStatsState>();
+const statsListeners = new Map<string, Set<() => void>>();
+const statsInFlight = new Map<string, Promise<void>>();
+
+function emitStatsUpdate(slug: string) {
+  const listeners = statsListeners.get(slug);
+  if (!listeners) return;
+  listeners.forEach((cb) => cb());
+}
+
+function setSlugStats(slug: string, patch: Partial<ArticleStatsState>) {
+  const prev = statsStore.get(slug) || { views: 0, likes: 0, hasLiked: false, loaded: false };
+  statsStore.set(slug, { ...prev, ...patch });
+  emitStatsUpdate(slug);
+}
+
 export function ArticleInteractions({
   slug,
   judul,
@@ -28,84 +51,115 @@ export function ArticleInteractions({
   initialLikes = 0,
   variant = 'full',
 }: ArticleInteractionsProps) {
-  const [views, setViews] = useState<number>(initialViews);
-  const [likes, setLikes] = useState<number>(initialLikes);
-  const [hasLiked, setHasLiked] = useState<boolean>(false);
+  const cached = statsStore.get(slug);
+  const [views, setViews] = useState<number>(cached?.views ?? initialViews);
+  const [likes, setLikes] = useState<number>(cached?.likes ?? initialLikes);
+  const [hasLiked, setHasLiked] = useState<boolean>(cached?.hasLiked ?? false);
+  const [loaded, setLoaded] = useState<boolean>(cached?.loaded ?? false);
   const [copied, setCopied] = useState<boolean>(false);
   const [, startTransition] = useTransition();
 
-  // Ambil data view & like terkini dari server + catat tayangan (1x per sesi)
+  // Sinkronisasi state antar instance (meta-bar & full) + deduplikasi fetch per slug
   useEffect(() => {
-    let isMounted = true;
+    const syncFromStore = () => {
+      const s = statsStore.get(slug);
+      if (!s) return;
+      setViews(s.views);
+      setLikes(s.likes);
+      setHasLiked(s.hasLiked);
+      setLoaded(s.loaded);
+    };
 
-    async function recordViewAndFetchStats() {
-      // Periksa preferensi like lokal di browser
-      try {
-        const stored = localStorage.getItem(`yimi_like_${slug}`);
-        if (stored === 'true' && isMounted) {
-          setHasLiked(true);
+    let listeners = statsListeners.get(slug);
+    if (!listeners) {
+      listeners = new Set();
+      statsListeners.set(slug, listeners);
+    }
+    listeners.add(syncFromStore);
+
+    if (statsStore.get(slug)?.loaded) {
+      syncFromStore();
+    } else if (!statsInFlight.has(slug)) {
+      const job = (async () => {
+        let storedLike = false;
+        try {
+          storedLike = localStorage.getItem(`yimi_like_${slug}`) === 'true';
+        } catch {
+          // Ignore
         }
-      } catch {
-        // Ignore
-      }
+        if (storedLike) {
+          setSlugStats(slug, { hasLiked: true });
+        }
 
-      try {
-        const sessionKey = `yimi_viewed_${slug}`;
-        const hasViewedInSession = sessionStorage.getItem(sessionKey);
+        try {
+          const sessionKey = `yimi_viewed_${slug}`;
+          let hasViewedInSession: string | null = null;
+          try {
+            hasViewedInSession = sessionStorage.getItem(sessionKey);
+            if (!hasViewedInSession) {
+              sessionStorage.setItem(sessionKey, 'true');
+            }
+          } catch {
+            // Ignore
+          }
 
-        const url = hasViewedInSession
-          ? `/api/berita/stats?slug=${encodeURIComponent(slug)}`
-          : '/api/berita/stats';
+          const url = hasViewedInSession
+            ? `/api/berita/stats?slug=${encodeURIComponent(slug)}`
+            : '/api/berita/stats';
 
-        const options: RequestInit = hasViewedInSession
-          ? { cache: 'no-store' }
-          : {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                slug,
-                action: 'view',
-                referrer: typeof document !== 'undefined' ? document.referrer : '',
-              }),
-            };
+          const options: RequestInit = hasViewedInSession
+            ? { cache: 'no-store' }
+            : {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  slug,
+                  action: 'view',
+                  referrer: typeof document !== 'undefined' ? document.referrer : '',
+                }),
+              };
 
-        const res = await fetch(url, options);
-        if (res.ok) {
-          const data = await res.json();
-          if (isMounted) {
-            if (typeof data.views === 'number') setViews(data.views);
-            if (typeof data.likes === 'number') setLikes(data.likes);
-            if (typeof data.userLiked === 'boolean' && data.userLiked) {
-              setHasLiked(true);
+          const res = await fetch(url, options);
+          if (res.ok) {
+            const data = await res.json();
+            const nextLiked =
+              typeof data.userLiked === 'boolean' && data.userLiked ? true : storedLike;
+            if (nextLiked) {
               try {
                 localStorage.setItem(`yimi_like_${slug}`, 'true');
               } catch {
                 // Ignore
               }
             }
+            setSlugStats(slug, {
+              views: typeof data.views === 'number' ? data.views : initialViews,
+              likes: typeof data.likes === 'number' ? data.likes : initialLikes,
+              hasLiked: nextLiked,
+              loaded: true,
+            });
+          } else {
+            setSlugStats(slug, { loaded: true });
           }
-          if (!hasViewedInSession) {
-            sessionStorage.setItem(sessionKey, 'true');
-          }
+        } catch (err) {
+          console.error('Gagal memuat statistik warta:', err);
+          setSlugStats(slug, { loaded: true });
+        } finally {
+          statsInFlight.delete(slug);
         }
-      } catch (err) {
-        console.error('Gagal memuat statistik warta:', err);
-      }
+      })();
+      statsInFlight.set(slug, job);
     }
 
-    recordViewAndFetchStats();
-
     return () => {
-      isMounted = false;
+      listeners?.delete(syncFromStore);
     };
-  }, [slug]);
+  }, [slug, initialViews, initialLikes]);
 
   // Handler Like / Unlike interaktif
   const handleToggleLike = useCallback(async () => {
     const nextState = !hasLiked;
-    // Optimistic UI update
-    setHasLiked(nextState);
-    setLikes((prev) => (nextState ? prev + 1 : Math.max(0, prev - 1)));
+    const optimisticLikes = nextState ? likes + 1 : Math.max(0, likes - 1);
+    setSlugStats(slug, { hasLiked: nextState, likes: optimisticLikes });
 
     try {
       if (nextState) {
@@ -130,14 +184,16 @@ export function ArticleInteractions({
       if (res.ok) {
         const data = await res.json();
         startTransition(() => {
-          if (typeof data.likes === 'number') setLikes(data.likes);
-          if (typeof data.userLiked === 'boolean') setHasLiked(data.userLiked);
+          setSlugStats(slug, {
+            ...(typeof data.likes === 'number' ? { likes: data.likes } : {}),
+            ...(typeof data.userLiked === 'boolean' ? { hasLiked: data.userLiked } : {}),
+          });
         });
       }
     } catch (err) {
       console.error('Gagal memperbarui suka:', err);
     }
-  }, [hasLiked, slug]);
+  }, [hasLiked, likes, slug]);
 
   // Helper untuk mendapatkan URL artikel saat ini
   const getArticleUrl = useCallback(() => {
@@ -220,14 +276,21 @@ export function ArticleInteractions({
       <div className="flex items-center gap-3 text-xs text-neutral-500 font-medium">
         {/* Indikator Jumlah Dilihat / Views */}
         <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-neutral-100/90 text-neutral-700">
-          <Eye className="w-3.5 h-3.5 text-neutral-500" />
-          <span>{views > 0 ? `${views.toLocaleString('id-ID')} dilihat` : 'Baru diterbitkan'}</span>
+          <Eye className="w-3.5 h-3.5 text-neutral-500" aria-hidden="true" />
+          <span>
+            {views > 0
+              ? `${views.toLocaleString('id-ID')} dilihat`
+              : loaded
+                ? 'Baru diterbitkan'
+                : 'Memuat…'}
+          </span>
         </div>
 
         {/* Tombol Mini Suka */}
         <button
           type="button"
           onClick={handleToggleLike}
+          aria-pressed={hasLiked}
           className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer ${
             hasLiked
               ? 'bg-rose-50 text-rose-600 border border-rose-200 shadow-2xs'
@@ -239,6 +302,7 @@ export function ArticleInteractions({
             className={`w-3.5 h-3.5 transition-transform duration-200 ${
               hasLiked ? 'fill-rose-500 text-rose-500 scale-110' : 'text-neutral-500'
             }`}
+            aria-hidden="true"
           />
           <span>{likes > 0 ? likes.toLocaleString('id-ID') : 'Suka'}</span>
         </button>
@@ -257,6 +321,7 @@ export function ArticleInteractions({
             <button
               type="button"
               onClick={handleToggleLike}
+              aria-pressed={hasLiked}
               className={`group inline-flex items-center gap-2.5 px-5 py-2.5 rounded-2xl font-bold text-sm transition-all duration-200 cursor-pointer shadow-xs hover:shadow-md active:scale-95 ${
                 hasLiked
                   ? 'bg-rose-500 text-white shadow-rose-200'
@@ -267,6 +332,7 @@ export function ArticleInteractions({
                 className={`w-4 h-4 transition-transform duration-200 group-hover:scale-120 ${
                   hasLiked ? 'fill-white text-white' : 'text-neutral-400 group-hover:text-rose-600'
                 }`}
+                aria-hidden="true"
               />
               <span>{hasLiked ? 'Disukai' : 'Sukai Artikel'}</span>
               <span
@@ -280,9 +346,13 @@ export function ArticleInteractions({
 
             {/* Badge Statistik Tayangan */}
             <div className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white border border-neutral-200/80 text-neutral-600 text-xs font-semibold shadow-2xs">
-              <Eye className="w-4 h-4 text-yimi-blue-600" />
+              <Eye className="w-4 h-4 text-yimi-blue-600" aria-hidden="true" />
               <span>
-                {views > 0 ? `${views.toLocaleString('id-ID')} Kali Dibaca` : 'Sedang Dibaca'}
+                {views > 0
+                  ? `${views.toLocaleString('id-ID')} Kali Dibaca`
+                  : loaded
+                    ? 'Baru diterbitkan'
+                    : 'Memuat…'}
               </span>
             </div>
           </div>
@@ -290,7 +360,7 @@ export function ArticleInteractions({
           {/* Kolom Kanan: Tombol Berbagi Media Sosial */}
           <div className="space-y-2">
             <div className="flex items-center gap-1.5 text-xs font-bold text-neutral-500 uppercase tracking-wider">
-              <Share2 className="w-3.5 h-3.5 text-yimi-blue-600" />
+              <Share2 className="w-3.5 h-3.5 text-yimi-blue-600" aria-hidden="true" />
               <span>Bagikan Kebaikan:</span>
             </div>
 
@@ -301,6 +371,7 @@ export function ArticleInteractions({
                 onClick={() => handleSharePlatform('wa')}
                 className="inline-flex items-center justify-center p-2.5 rounded-xl bg-[#25D366]/10 text-[#128C7E] hover:bg-[#25D366] hover:text-white transition-colors cursor-pointer border border-[#25D366]/20 shadow-2xs"
                 title="Bagikan ke WhatsApp"
+                aria-label="Bagikan artikel ke WhatsApp"
               >
                 <WhatsAppIcon className="w-4 h-4" />
               </button>
@@ -311,6 +382,7 @@ export function ArticleInteractions({
                 onClick={() => handleSharePlatform('tg')}
                 className="inline-flex items-center justify-center p-2.5 rounded-xl bg-[#0088cc]/10 text-[#0088cc] hover:bg-[#0088cc] hover:text-white transition-colors cursor-pointer border border-[#0088cc]/20 shadow-2xs"
                 title="Bagikan ke Telegram"
+                aria-label="Bagikan artikel ke Telegram"
               >
                 <TelegramIcon className="w-4 h-4" />
               </button>
@@ -321,6 +393,7 @@ export function ArticleInteractions({
                 onClick={() => handleSharePlatform('fb')}
                 className="inline-flex items-center justify-center p-2.5 rounded-xl bg-[#1877F2]/10 text-[#1877F2] hover:bg-[#1877F2] hover:text-white transition-colors cursor-pointer border border-[#1877F2]/20 shadow-2xs"
                 title="Bagikan ke Facebook"
+                aria-label="Bagikan artikel ke Facebook"
               >
                 <FacebookIcon className="w-4 h-4" />
               </button>
@@ -331,6 +404,7 @@ export function ArticleInteractions({
                 onClick={() => handleSharePlatform('x')}
                 className="inline-flex items-center justify-center p-2.5 rounded-xl bg-neutral-900/10 text-neutral-900 hover:bg-neutral-900 hover:text-white transition-colors cursor-pointer border border-neutral-300 shadow-2xs"
                 title="Bagikan ke X (Twitter)"
+                aria-label="Bagikan artikel ke X (Twitter)"
               >
                 <TwitterXIcon className="w-4 h-4" />
               </button>
@@ -341,6 +415,7 @@ export function ArticleInteractions({
                 onClick={() => handleSharePlatform('in')}
                 className="inline-flex items-center justify-center p-2.5 rounded-xl bg-[#0A66C2]/10 text-[#0A66C2] hover:bg-[#0A66C2] hover:text-white transition-colors cursor-pointer border border-[#0A66C2]/20 shadow-2xs"
                 title="Bagikan ke LinkedIn"
+                aria-label="Bagikan artikel ke LinkedIn"
               >
                 <LinkedInIcon className="w-4 h-4" />
               </button>
@@ -358,12 +433,12 @@ export function ArticleInteractions({
               >
                 {copied ? (
                   <>
-                    <Check className="w-3.5 h-3.5" />
+                    <Check className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Tersalin!</span>
                   </>
                 ) : (
                   <>
-                    <Copy className="w-3.5 h-3.5" />
+                    <Copy className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Salin</span>
                   </>
                 )}
@@ -376,7 +451,7 @@ export function ArticleInteractions({
                 className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-yimi-blue-800 text-white hover:bg-yimi-blue-700 text-xs font-semibold transition-colors cursor-pointer shadow-2xs"
                 title="Bagikan via Aplikasi Lain"
               >
-                <Send className="w-3 h-3" />
+                <Send className="w-3 h-3" aria-hidden="true" />
                 <span>Lainnya</span>
               </button>
             </div>

@@ -69,6 +69,9 @@ export function DonationCertificateModal({
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Kuitansi Digital Resmi YIMI"
       className="fixed inset-0 z-[60] flex items-center justify-center p-4 sm:p-6 overflow-y-auto bg-black/60 backdrop-blur-xs print:p-0 print:bg-white print:static"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();

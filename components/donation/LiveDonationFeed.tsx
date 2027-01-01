@@ -68,10 +68,11 @@ export function LiveDonationFeed({ onOpenConfirm, filterProgram }: LiveDonationF
           type="button"
           onClick={fetchFeed}
           disabled={loading}
-          className="text-neutral-400 hover:text-neutral-700 p-1 rounded-lg transition disabled:opacity-50 cursor-pointer"
+          className="text-neutral-500 hover:text-neutral-800 p-1 rounded-lg transition disabled:opacity-50 cursor-pointer"
           title="Segarkan feed donasi"
+          aria-label="Segarkan feed donasi"
         >
-          <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+          <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
         </button>
       </div>
 

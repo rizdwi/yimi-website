@@ -77,8 +77,8 @@ export function LandBanner({
               .
             </p>
 
-            <div className="flex items-center gap-2 text-xs md:text-sm text-blue-200 mt-1">
-              <MapPin className="w-4 h-4 text-yimi-green-500 shrink-0" />
+            <div className="flex items-center gap-2 text-xs md:text-sm text-blue-50 mt-1">
+              <MapPin className="w-4 h-4 text-yimi-green-500 shrink-0" aria-hidden="true" />
               <span>{campaign.lokasi}</span>
             </div>
           </div>
@@ -86,7 +86,7 @@ export function LandBanner({
           {/* Right Column: Donation Progress Card */}
           <div className="lg:col-span-5 bg-white/10 backdrop-blur-md border border-white/20 rounded-3xl p-6 sm:p-8 shadow-2xl flex flex-col gap-6">
             <div className="flex flex-col gap-1">
-              <span className="text-xs uppercase tracking-wider text-blue-200 font-semibold">
+              <span className="text-xs uppercase tracking-wider text-blue-100 font-semibold">
                 Dana Wakaf Terkumpul
               </span>
               <div className="flex items-baseline gap-2">
@@ -98,7 +98,7 @@ export function LandBanner({
                   />
                 </span>
               </div>
-              <span className="text-xs text-blue-200">
+              <span className="text-xs text-blue-100">
                 dari target kebutuhan {formatRupiah(campaign.targetDana)}
               </span>
             </div>
@@ -109,7 +109,7 @@ export function LandBanner({
                 <span className="text-yimi-green-500 text-sm">
                   {percentage}% Tercapai
                 </span>
-                <span className="text-blue-200">
+                <span className="text-blue-100">
                   Sisa {formatRupiah(Math.max(0, campaign.targetDana - campaign.terkumpul))}
                 </span>
               </div>

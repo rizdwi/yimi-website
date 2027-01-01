@@ -45,7 +45,7 @@ function FotoPenyaluranCard({ foto }: { foto: FotoPenyaluran }) {
         alt={foto.judul}
         fill
         onError={() => setImgSrc('/logo/logo-yimi.webp')}
-        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+        sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 380px"
         loading="lazy"
         className="object-cover group-hover:scale-105 transition-transform duration-500"
       />

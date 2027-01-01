@@ -21,7 +21,7 @@ import fallbackNews from '@/content/news/index.json';
 import landFallback from '@/content/land-campaign.json';
 import kajianFallback from '@/content/kajian.json';
 import { saringKajianAktif } from '@/lib/kajian';
-import { formatRupiah } from '@/lib/format';
+import { formatRupiah, truncateWordBoundary } from '@/lib/format';
 import { extractGalleryFromPost } from '@/lib/news';
 import { KajianItem } from '@/lib/types';
 
@@ -115,6 +115,28 @@ type ProgramDbRow = {
   metadata?: Record<string, unknown>;
 };
 
+const fallbackProgramHighlightBySlug = new Map<string, string>(
+  (fallbackPrograms as Array<{ slug: string; highlight?: string }>)
+    .filter((p) => p.slug && p.highlight)
+    .map((p) => [p.slug, p.highlight as string])
+);
+
+function resolveProgramHighlight(
+  slug: string,
+  biayaLabel?: unknown,
+  ringkasan?: string
+): string {
+  if (typeof biayaLabel === 'string' && biayaLabel.trim()) {
+    return biayaLabel.trim();
+  }
+  const fallbackHighlight = fallbackProgramHighlightBySlug.get(slug);
+  if (fallbackHighlight) return fallbackHighlight;
+  if (ringkasan && ringkasan.trim()) {
+    return truncateWordBoundary(ringkasan, 36);
+  }
+  return 'Program YIMI';
+}
+
 function formatProgram(p: ProgramDbRow) {
   const meta = (p.metadata || {}) as Record<string, unknown>;
   const href =
@@ -129,8 +151,7 @@ function formatProgram(p: ProgramDbRow) {
     ikon: p.ikon || 'BookOpen',
     icon: p.ikon || 'BookOpen',
     gambar: p.gambar || '',
-    highlight:
-      (meta.biaya_label as string) || p.ringkasan?.slice(0, 30) || 'Program YIMI',
+    highlight: resolveProgramHighlight(p.slug, meta.biaya_label, p.ringkasan),
     targetUsia: (meta.target_usia as string) || 'Semua Usia',
     tag: (meta.kategori as string) || 'Dakwah & Sosial',
     href,

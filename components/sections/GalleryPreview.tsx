@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { GalleryItem } from '@/lib/content';
+import { formatTanggal } from '@/lib/format';
 
 // Bila gambar item gagal dimuat / kosong, pakai logo lokal (bukan foto
 // stok). Dulu: URL Unsplash hardcoded — dihapus 2026-10-27 atas perintah
@@ -41,9 +42,11 @@ function GalleryCardItem({
   const [imgSrc, setImgSrc] = useState(item.gambar || FALLBACK_IMAGE);
 
   return (
-    <div
+    <button
+      type="button"
       onClick={onSelect}
-      className="group relative rounded-2xl md:rounded-3xl overflow-hidden aspect-4/3 bg-neutral-100 cursor-pointer shadow-sm hover:shadow-xl transition-all duration-300 border border-neutral-200/80"
+      aria-label={`Lihat foto ${item.judul}`}
+      className="group relative block w-full text-left rounded-2xl md:rounded-3xl overflow-hidden aspect-4/3 bg-neutral-100 cursor-pointer shadow-sm hover:shadow-xl transition-all duration-300 border border-neutral-200/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yimi-blue-600 focus-visible:ring-offset-2"
     >
       <Image
         src={imgSrc}
@@ -51,7 +54,7 @@ function GalleryCardItem({
         fill
         onError={() => setImgSrc(FALLBACK_IMAGE)}
         className="object-cover transition-transform duration-700 group-hover:scale-108"
-        sizes="(max-width: 640px) 90vw, (max-width: 1024px) 45vw, 380px"
+        sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 380px"
         loading="lazy"
       />
 
@@ -71,7 +74,7 @@ function GalleryCardItem({
       {/* Quick View Icon Center (hover) */}
       <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10 pointer-events-none">
         <div className="w-12 h-12 rounded-full bg-white/90 text-yimi-blue-800 flex items-center justify-center shadow-lg transform group-hover:scale-110 transition-transform">
-          <Eye className="w-6 h-6 stroke-[2]" />
+          <Eye className="w-6 h-6 stroke-[2]" aria-hidden="true" />
         </div>
       </div>
 
@@ -86,7 +89,7 @@ function GalleryCardItem({
           </p>
         )}
       </div>
-    </div>
+    </button>
   );
 }
 
@@ -108,7 +111,7 @@ export function GalleryPreview({ items }: { items: unknown[] }) {
       gambar: item.gambar,
       kategori: item.kategori,
       izinOrangTua: isTk ? consent === true : consent ?? true,
-      tanggal: item.tanggal || new Date().toISOString().split('T')[0],
+      tanggal: item.tanggal || '',
     } as GalleryItem;
   });
   const [photos, setPhotos] = useState<GalleryItem[]>(initialPhotos);
@@ -158,7 +161,7 @@ export function GalleryPreview({ items }: { items: unknown[] }) {
                 gambar: i.gambar,
                 kategori: i.kategori,
                 izinOrangTua: isTk ? consent === true : consent ?? true,
-                tanggal: i.tanggal || new Date().toISOString().split('T')[0],
+                tanggal: i.tanggal || '',
               };
             })
           );
@@ -415,11 +418,13 @@ export function GalleryPreview({ items }: { items: unknown[] }) {
               <div className="flex items-center justify-between gap-3 mb-2">
                 <div className="flex items-center gap-2">
                   <Badge variant="blue">{selectedPhoto.kategori}</Badge>
-                  <span className="text-xs text-neutral-500 font-medium">
-                    {selectedPhoto.tanggal}
-                  </span>
+                  {selectedPhoto.tanggal && (
+                    <span className="text-xs text-neutral-500 font-medium">
+                      {formatTanggal(selectedPhoto.tanggal)}
+                    </span>
+                  )}
                 </div>
-                <span className="text-xs font-bold text-neutral-400">
+                <span className="text-xs font-bold text-neutral-500">
                   Foto {selectedPhotoIndex !== null ? selectedPhotoIndex + 1 : 1} dari{' '}
                   {totalPhotos}
                 </span>

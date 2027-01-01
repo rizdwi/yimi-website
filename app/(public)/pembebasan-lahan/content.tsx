@@ -18,7 +18,7 @@ import { PageHero } from '@/components/ui/PageHero';
 import { Badge } from '@/components/ui/Badge';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { CountUp } from '@/components/motion/CountUp';
-import { formatRupiah, formatPersen } from '@/lib/format';
+import { formatRupiah, formatPersen, formatTanggal } from '@/lib/format';
 import { useSiteSettings } from '@/context/SiteSettingsContext';
 import { DonationConfirmModal } from '@/components/donation/DonationConfirmModal';
 import landDataFallback from '@/content/land-campaign.json';
@@ -136,7 +136,7 @@ export default function PembebasanLahanPage() {
   };
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex flex-col min-h-screen pt-[72px]">
       <PageHero
         image="/images/banners/pembebasan-lahan.webp"
         imageAlt="Pembangunan kubah masjid di atas lahan hijau saat senja"
@@ -150,7 +150,7 @@ export default function PembebasanLahanPage() {
         title={campaign.judul}
         subtitle={campaign.subjudul}
         extra={
-          <div className="flex items-center justify-center gap-2 text-xs md:text-sm text-blue-200 mt-4">
+          <div className="flex items-center justify-center gap-2 text-xs md:text-sm text-blue-50 mt-4">
             <MapPin className="w-4 h-4 text-yimi-green-500 shrink-0" />
             <span>{campaign.lokasi}</span>
           </div>
@@ -166,10 +166,9 @@ export default function PembebasanLahanPage() {
               <div className="lg:col-span-8 flex flex-col gap-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold uppercase tracking-wider text-neutral-500">
-                      Progres Terkumpul (Update: {campaign.diperbaruiPada})
+                    <span className="text-xs font-bold uppercase tracking-wider text-neutral-600">
+                      Progres Terkumpul (Diperbarui: {formatTanggal(campaign.diperbaruiPada)})
                     </span>
-
                   </div>
                   <Badge variant="green" className="text-sm px-3 py-1">
                     {percentage}% Tercapai
@@ -184,7 +183,7 @@ export default function PembebasanLahanPage() {
                       duration={1600}
                     />
                   </span>
-                  <span className="text-base text-neutral-500 font-medium">
+                  <span className="text-base text-neutral-600 font-medium">
                     dari target {formatRupiah(campaign.targetDana)}
                   </span>
                 </div>
@@ -200,19 +199,19 @@ export default function PembebasanLahanPage() {
 
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 pt-2 text-xs text-neutral-600">
                   <div>
-                    <span className="block text-neutral-400">Luas Target Lahan</span>
+                    <span className="block text-neutral-500">Luas Target Lahan</span>
                     <strong className="text-sm text-yimi-blue-800">
                       {campaign.luasTargetM2.toLocaleString('id-ID')} m²
                     </strong>
                   </div>
                   <div>
-                    <span className="block text-neutral-400">Harga per Meter</span>
+                    <span className="block text-neutral-500">Harga per Meter</span>
                     <strong className="text-sm text-yimi-blue-800">
                       {formatRupiah(campaign.hargaPerMeter)} / m²
                     </strong>
                   </div>
                   <div>
-                    <span className="block text-neutral-400">Kekurangan Dana</span>
+                    <span className="block text-neutral-500">Kekurangan Dana</span>
                     <strong className="text-sm text-yimi-red-600">
                       {formatRupiah(Math.max(0, campaign.targetDana - campaign.terkumpul))}
                     </strong>
@@ -234,7 +233,7 @@ export default function PembebasanLahanPage() {
                   className="w-full py-3.5 px-5 rounded-xl bg-yimi-blue-600 hover:bg-yimi-blue-700 active:bg-yimi-blue-800 text-white font-bold text-sm flex items-center justify-center gap-2.5 shadow-md hover:shadow-lg transition-all duration-200 cursor-pointer"
                 >
                   <Award className="w-4 h-4 text-yimi-yellow-400" />
-                  <span>Ikut Program sekarang</span>
+                  <span>Ikut Program Sekarang</span>
                 </button>
               </div>
             </div>
@@ -282,9 +281,9 @@ export default function PembebasanLahanPage() {
                             {formatRupiah(item.nominal)}
                           </span>
                           <span className="text-xs text-neutral-400">•</span>
-                          <span className="text-xs text-neutral-500 flex items-center gap-1">
-                            <Calendar className="w-3.5 h-3.5" />
-                            {item.tanggal}
+                          <span className="text-xs text-neutral-600 flex items-center gap-1">
+                            <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
+                            {formatTanggal(item.tanggal)}
                           </span>
                         </div>
                         <p className="text-xs sm:text-sm text-slate-600 mt-0.5">

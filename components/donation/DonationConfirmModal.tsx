@@ -242,6 +242,9 @@ export function DonationConfirmModal({
   return (
     <>
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="donation-confirm-modal-title"
         className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto bg-black/60 backdrop-blur-xs"
         onClick={(e) => {
           if (e.target === e.currentTarget) onClose();
@@ -253,13 +256,16 @@ export function DonationConfirmModal({
           <div className="flex items-center justify-between px-6 py-4.5 bg-[#002846] text-white shrink-0 border-b border-[#001b30]">
             <div className="flex items-center gap-2.5">
               <div className="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center text-yimi-yellow-400">
-                <Heart className="w-4 h-4 fill-current" />
+                <Heart className="w-4 h-4 fill-current" aria-hidden="true" />
               </div>
               <div>
-                <h3 className="text-sm sm:text-base font-bold text-white leading-tight">
+                <h3
+                  id="donation-confirm-modal-title"
+                  className="text-sm sm:text-base font-bold text-white leading-tight"
+                >
                   {submittedData ? 'Konfirmasi Berhasil Diterima' : 'Formulir Konfirmasi Donasi'}
                 </h3>
-                <p className="text-[11px] text-white/80">
+                <p className="text-[11px] text-white/85">
                   Yayasan Insan Muslim Istiqomah (YIMI)
                 </p>
               </div>
@@ -270,7 +276,7 @@ export function DonationConfirmModal({
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 active:bg-white/30 text-white text-xs font-bold transition cursor-pointer shadow-2xs"
               aria-label="Tutup form konfirmasi"
             >
-              <X className="w-4 h-4" />
+              <X className="w-4 h-4" aria-hidden="true" />
               <span>Tutup</span>
             </button>
           </div>
@@ -366,6 +372,7 @@ export function DonationConfirmModal({
                 <input
                   type="text"
                   name="website_trap"
+                  aria-hidden="true"
                   value={websiteTrap}
                   onChange={(e) => setWebsiteTrap(e.target.value)}
                   className="hidden"
@@ -389,7 +396,7 @@ export function DonationConfirmModal({
                     <span className="font-mono font-extrabold text-yimi-blue-950 text-sm">
                       {bank1Rekening}
                     </span>
-                    <span className="text-neutral-500 block text-[11px]">
+                    <span className="text-neutral-600 block text-[11px]">
                       {bank1Nama} a.n {bank1An}
                     </span>
                   </div>
@@ -398,21 +405,26 @@ export function DonationConfirmModal({
                     onClick={() => handleCopy(bank1Rekening, bank1Nama)}
                     className="p-2 rounded-xl bg-white border border-neutral-200 text-neutral-600 hover:text-yimi-blue-600 transition shadow-2xs cursor-pointer"
                     title="Salin Nomor Rekening"
+                    aria-label={`Salin nomor rekening ${bank1Nama}`}
                   >
                     {copiedBank === bank1Nama ? (
-                      <Check className="w-4 h-4 text-emerald-600" />
+                      <Check className="w-4 h-4 text-emerald-600" aria-hidden="true" />
                     ) : (
-                      <Copy className="w-4 h-4" />
+                      <Copy className="w-4 h-4" aria-hidden="true" />
                     )}
                   </button>
                 </div>
 
                 {/* 1. Pilih Program */}
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-neutral-800 block">
+                  <label
+                    htmlFor="donasi-program"
+                    className="text-xs font-bold text-neutral-800 block"
+                  >
                     Pilihan Program Donasi
                   </label>
                   <select
+                    id="donasi-program"
                     value={program}
                     onChange={(e) => setProgram(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-2xl bg-neutral-50 border border-neutral-300 text-xs sm:text-sm font-medium text-neutral-800 focus:outline-hidden focus:ring-2 focus:ring-yimi-blue-500 focus:bg-white transition"
@@ -428,7 +440,10 @@ export function DonationConfirmModal({
                 {/* 2. Nominal & Preset Chips */}
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <label className="text-xs font-bold text-neutral-800">
+                    <label
+                      htmlFor="donasi-nominal-custom"
+                      className="text-xs font-bold text-neutral-800"
+                    >
                       Nominal Donasi
                     </label>
                     {isLahanProgram && estimasiM2 && Number(estimasiM2) > 0 && (
@@ -465,7 +480,9 @@ export function DonationConfirmModal({
                       Rp
                     </span>
                     <input
+                      id="donasi-nominal-custom"
                       type="text"
+                      inputMode="numeric"
                       placeholder="Atau ketik nominal lainnya (bebas)"
                       value={isCustom ? customNominal : ''}
                       onChange={handleCustomChange}
@@ -477,10 +494,14 @@ export function DonationConfirmModal({
                 {/* 3. Identitas Donatur */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1">
-                    <label className="text-xs font-bold text-neutral-800 block">
+                    <label
+                      htmlFor="donasi-nama"
+                      className="text-xs font-bold text-neutral-800 block"
+                    >
                       Nama Lengkap
                     </label>
                     <input
+                      id="donasi-nama"
                       type="text"
                       placeholder="Contoh: Ahmad Syahputra"
                       value={nama}
@@ -491,10 +512,14 @@ export function DonationConfirmModal({
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-xs font-bold text-neutral-800 block">
+                    <label
+                      htmlFor="donasi-wa"
+                      className="text-xs font-bold text-neutral-800 block"
+                    >
                       No. WhatsApp
                     </label>
                     <input
+                      id="donasi-wa"
                       type="tel"
                       placeholder="Contoh: 08123456789"
                       value={waNumber}
@@ -521,10 +546,14 @@ export function DonationConfirmModal({
                 {/* 4. Bank Tujuan & Tanggal */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1">
-                    <label className="text-xs font-bold text-neutral-800 block">
+                    <label
+                      htmlFor="donasi-bank"
+                      className="text-xs font-bold text-neutral-800 block"
+                    >
                       Bank Tujuan
                     </label>
                     <select
+                      id="donasi-bank"
                       value={bankTujuan}
                       onChange={(e) => setBankTujuan(e.target.value)}
                       className="w-full px-3.5 py-2.5 rounded-2xl bg-neutral-50 border border-neutral-300 text-xs font-medium text-neutral-800 focus:outline-hidden focus:ring-2 focus:ring-yimi-blue-500"
@@ -534,10 +563,14 @@ export function DonationConfirmModal({
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-xs font-bold text-neutral-800 block">
+                    <label
+                      htmlFor="donasi-tanggal"
+                      className="text-xs font-bold text-neutral-800 block"
+                    >
                       Tanggal Transfer
                     </label>
                     <input
+                      id="donasi-tanggal"
                       type="date"
                       value={tanggalTransfer}
                       onChange={(e) => setTanggalTransfer(e.target.value)}
@@ -548,7 +581,10 @@ export function DonationConfirmModal({
 
                 {/* 5. Upload Bukti Transfer */}
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-neutral-800 block">
+                  <label
+                    htmlFor="donasi-bukti"
+                    className="text-xs font-bold text-neutral-800 block"
+                  >
                     Foto Bukti Transfer (Opsional tapi dianjurkan)
                   </label>
                   <div className="border-2 border-dashed border-neutral-300 hover:border-yimi-blue-400 rounded-2xl p-4 text-center bg-neutral-50/50 transition">
@@ -572,20 +608,21 @@ export function DonationConfirmModal({
                         </button>
                       </div>
                     ) : (
-                      <label className="cursor-pointer block">
+                      <label htmlFor="donasi-bukti" className="cursor-pointer block">
                         <input
+                          id="donasi-bukti"
                           type="file"
                           accept="image/*"
                           onChange={handleFileUpload}
                           disabled={uploading}
-                          className="hidden"
+                          className="sr-only"
                         />
                         <div className="flex flex-col items-center justify-center gap-1">
-                          <Upload className="w-5 h-5 text-neutral-400" />
+                          <Upload className="w-5 h-5 text-neutral-400" aria-hidden="true" />
                           <span className="text-xs font-bold text-yimi-blue-700">
                             {uploading ? 'Mengunggah foto bukti…' : 'Pilih Berkas Foto Bukti Transfer'}
                           </span>
-                          <span className="text-[10px] text-neutral-400">
+                          <span className="text-[10px] text-neutral-500">
                             JPG, PNG, atau WebP (Maksimal 5 MB)
                           </span>
                         </div>
@@ -601,10 +638,14 @@ export function DonationConfirmModal({
 
                 {/* 6. Doa / Pesan */}
                 <div className="space-y-1">
-                  <label className="text-xs font-bold text-neutral-800 block">
+                  <label
+                    htmlFor="donasi-doa"
+                    className="text-xs font-bold text-neutral-800 block"
+                  >
                     Doa &amp; Harapan Donatur (Opsional)
                   </label>
                   <textarea
+                    id="donasi-doa"
                     rows={2}
                     placeholder="Tuliskan doa kebaikan atau atas nama orang tua tercinta…"
                     value={doa}
