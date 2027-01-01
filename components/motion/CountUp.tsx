@@ -19,49 +19,55 @@ export function CountUp({
   decimals = 0,
   className = '',
 }: CountUpProps) {
-  const [current, setCurrent] = useState(0);
+  // Mulai dari nilai asli `end` agar SSR & tampilan sebelum scroll tidak
+  // menampilkan Rp 0 yang bertentangan dengan persentase progres.
+  const [current, setCurrent] = useState(end);
   const containerRef = useRef<HTMLSpanElement>(null);
   const hasAnimated = useRef(false);
   const prevEnd = useRef(end);
 
   useEffect(() => {
-    // Data live bisa tiba setelah animasi pertama — ulangi animasi saat end berubah.
     if (prevEnd.current !== end) {
       prevEnd.current = end;
       hasAnimated.current = false;
+      setCurrent(end);
     }
+
     const prefersReducedMotion =
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    if (prefersReducedMotion) {
-      const frame = requestAnimationFrame(() => setCurrent(end));
-      return () => cancelAnimationFrame(frame);
+    if (prefersReducedMotion || end <= 0) {
+      setCurrent(end);
+      return;
     }
 
+    let rafId: number | null = null;
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries[0].isIntersecting && !hasAnimated.current) {
           hasAnimated.current = true;
+          const startVal = Math.round(end * 0.25);
+          const animDuration = Math.min(duration, 1000);
           const startTime = performance.now();
 
           const update = (now: number) => {
             const elapsed = now - startTime;
-            const progress = Math.min(elapsed / duration, 1);
+            const progress = Math.min(elapsed / animDuration, 1);
             // Ease out cubic
             const easedProgress = 1 - Math.pow(1 - progress, 3);
-            const nextVal = easedProgress * end;
+            const nextVal = startVal + easedProgress * (end - startVal);
 
             setCurrent(nextVal);
 
             if (progress < 1) {
-              requestAnimationFrame(update);
+              rafId = requestAnimationFrame(update);
             } else {
               setCurrent(end);
             }
           };
 
-          requestAnimationFrame(update);
+          rafId = requestAnimationFrame(update);
           observer.disconnect();
         }
       },
@@ -72,7 +78,10 @@ export function CountUp({
       observer.observe(containerRef.current);
     }
 
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      if (rafId !== null) cancelAnimationFrame(rafId);
+    };
   }, [end, duration]);
 
   const formatted = new Intl.NumberFormat('id-ID', {

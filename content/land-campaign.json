@@ -39,17 +39,17 @@
   "paketWakaf": [
     {
       "nama": "Paket 1/2 Meter Persegi",
-      "nominal": 750000,
+      "nominal": 250000,
       "deskripsi": "Infaq wakaf separuh meter persegi lahan dakwah"
     },
     {
       "nama": "Paket 1 Meter Persegi",
-      "nominal": 1500000,
+      "nominal": 500000,
       "deskripsi": "Infaq wakaf satu meter persegi lahan dakwah utuh"
     },
     {
       "nama": "Paket 2 Meter Persegi",
-      "nominal": 3000000,
+      "nominal": 1000000,
       "deskripsi": "Infaq wakaf dua meter persegi lahan dakwah"
     },
     {

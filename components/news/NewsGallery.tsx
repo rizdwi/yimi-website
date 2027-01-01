@@ -78,34 +78,36 @@ export function NewsGallery({ images = [], judul }: NewsGalleryProps) {
         {images.map((imgUrl, idx) => {
           const isCover = idx === 0;
           return (
-            <div
+            <button
               key={`${imgUrl}-${idx}`}
+              type="button"
               onClick={() => setActiveIdx(idx)}
-              className="group relative aspect-4/3 rounded-2xl overflow-hidden border border-neutral-200/80 bg-neutral-100 cursor-pointer shadow-xs hover:shadow-md transition-all duration-300"
+              aria-label={`Perbesar ${judul} - Foto ${idx + 1}`}
+              className="group relative block w-full text-left aspect-4/3 rounded-2xl overflow-hidden border border-neutral-200/80 bg-neutral-100 cursor-pointer shadow-xs hover:shadow-md transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yimi-blue-600 focus-visible:ring-offset-2"
             >
               <Image
                 src={imgUrl}
                 alt={`${judul} - Foto ${idx + 1}`}
                 fill
-                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                sizes="(max-width: 640px) 48vw, (max-width: 1024px) 33vw, 260px"
                 loading="lazy"
                 className="object-cover group-hover:scale-105 transition-transform duration-500"
               />
 
               {/* Overlay Hover */}
-              <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex flex-col justify-between p-3">
+              <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-200 flex flex-col justify-between p-3">
                 <div className="flex justify-between items-start">
                   {isCover ? (
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-yimi-gold-500 text-yimi-blue-900 shadow-xs">
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-yimi-yellow-400 text-yimi-blue-900 shadow-xs">
                       Foto Sampul
                     </span>
                   ) : (
-                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/80 text-neutral-800 backdrop-blur-xs">
+                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/85 text-neutral-800 backdrop-blur-xs">
                       Foto {idx + 1}
                     </span>
                   )}
                   <div className="p-1.5 rounded-full bg-white/20 text-white backdrop-blur-xs">
-                    <Maximize2 className="w-3.5 h-3.5" />
+                    <Maximize2 className="w-3.5 h-3.5" aria-hidden="true" />
                   </div>
                 </div>
 
@@ -113,7 +115,7 @@ export function NewsGallery({ images = [], judul }: NewsGalleryProps) {
                   Klik untuk perbesar
                 </span>
               </div>
-            </div>
+            </button>
           );
         })}
       </div>
@@ -123,6 +125,7 @@ export function NewsGallery({ images = [], judul }: NewsGalleryProps) {
         <div
           role="dialog"
           aria-modal="true"
+          aria-label={`Dokumentasi foto ${judul}`}
           className="fixed inset-0 z-90 bg-black/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-6"
           onClick={() => setActiveIdx(null)}
         >
@@ -146,7 +149,7 @@ export function NewsGallery({ images = [], judul }: NewsGalleryProps) {
               className="p-2 rounded-full bg-white/10 hover:bg-white/25 text-white transition cursor-pointer"
               aria-label="Tutup foto"
             >
-              <X className="w-6 h-6" />
+              <X className="w-6 h-6" aria-hidden="true" />
             </button>
           </div>
 
@@ -161,7 +164,7 @@ export function NewsGallery({ images = [], judul }: NewsGalleryProps) {
               className="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 p-3 rounded-full bg-white/10 hover:bg-white/25 text-white backdrop-blur-md transition cursor-pointer z-10"
               aria-label="Foto sebelumnya"
             >
-              <ChevronLeft className="w-6 h-6" />
+              <ChevronLeft className="w-6 h-6" aria-hidden="true" />
             </button>
           )}
 
@@ -175,7 +178,7 @@ export function NewsGallery({ images = [], judul }: NewsGalleryProps) {
               alt={`${judul} - Foto ${activeIdx + 1}`}
               fill
               priority
-              sizes="100vw"
+              sizes="(max-width: 1024px) 100vw, 900px"
               className="object-contain"
             />
           </div>
@@ -191,7 +194,7 @@ export function NewsGallery({ images = [], judul }: NewsGalleryProps) {
               className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 p-3 rounded-full bg-white/10 hover:bg-white/25 text-white backdrop-blur-md transition cursor-pointer z-10"
               aria-label="Foto selanjutnya"
             >
-              <ChevronRight className="w-6 h-6" />
+              <ChevronRight className="w-6 h-6" aria-hidden="true" />
             </button>
           )}
 
@@ -205,9 +208,10 @@ export function NewsGallery({ images = [], judul }: NewsGalleryProps) {
                 key={`thumb-${tIdx}`}
                 type="button"
                 onClick={() => setActiveIdx(tIdx)}
+                aria-label={`Tampilkan foto ${tIdx + 1}`}
                 className={`relative w-12 h-9 rounded-lg overflow-hidden border-2 transition shrink-0 cursor-pointer ${
                   activeIdx === tIdx
-                    ? 'border-yimi-gold-400 scale-105'
+                    ? 'border-yimi-yellow-400 scale-105'
                     : 'border-transparent opacity-60 hover:opacity-100'
                 }`}
               >

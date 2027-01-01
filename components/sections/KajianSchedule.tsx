@@ -3,13 +3,15 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Clock, MapPin, User, CalendarPlus, ArrowRight, AlertOctagon, ImageIcon, X } from 'lucide-react';
+import { Clock, MapPin, User, CalendarPlus, ArrowRight, AlertOctagon, ImageIcon, X, Calendar, MessageCircle } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { downloadIcsFile } from '@/lib/ics';
 import { KajianItem } from '@/lib/types';
 import { saringKajianAktif, tanggalHariIniWIB } from '@/lib/kajian';
+import { useSiteSettings } from '@/context/SiteSettingsContext';
+import siteData from '@/content/site.json';
 
 // Client Component (modal flyer & unduh ICS butuh interaksi) — tapi datanya
 // dari server (props halaman beranda, CMS via lib/home-data), bukan fetch
@@ -17,13 +19,17 @@ import { saringKajianAktif, tanggalHariIniWIB } from '@/lib/kajian';
 // belakangan (SI & CLS) dan menambah blocking time. Fetch client-side hanya
 // jadi cadangan bila props kosong (mis. fetch server gagal).
 export function KajianSchedule({ kajian }: { kajian: unknown[] }) {
+  const { whatsapp, alamat } = useSiteSettings();
   const initialList = saringKajianAktif(
     Array.isArray(kajian) ? (kajian as KajianItem[]) : []
   );
   const [kajianList, setKajianList] = useState<KajianItem[]>(initialList);
-  const [loaded, setLoaded] = useState(initialList.length > 0);
   const [activeFlyer, setActiveFlyer] = useState<{ url: string; tema: string } | null>(null);
   const todayStr = tanggalHariIniWIB();
+  const activeWa = (whatsapp || siteData.kontak.whatsapp).replace(/[^0-9]/g, '');
+  const waKajianUrl = `https://wa.me/${activeWa}?text=${encodeURIComponent(
+    'Assalamu’alaikum warahmatullah. Saya ingin menanyakan jadwal kajian sunnah terdekat di Sekretariat YIMI.'
+  )}`;
 
   useEffect(() => {
     if (!activeFlyer) return;
@@ -43,26 +49,18 @@ export function KajianSchedule({ kajian }: { kajian: unknown[] }) {
         const res = await fetch('/api/kajian');
         if (res.ok) {
           const data = await res.json();
-          // Hormati CMS: kosong → kosong (jangan fallback ke data lokal basi)
           setKajianList(
             saringKajianAktif(Array.isArray(data.kajian) ? data.kajian : [])
           );
         }
       } catch (err) {
         console.error('Gagal memuat jadwal kajian live:', err);
-      } finally {
-        setLoaded(true);
       }
     }
 
     fetchKajian();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  // Sembunyikan section jika tidak ada jadwal aktif di CMS
-  if (loaded && kajianList.length === 0) {
-    return null;
-  }
 
   return (
     <section className="py-20 md:py-24 bg-white relative">
@@ -89,11 +87,57 @@ export function KajianSchedule({ kajian }: { kajian: unknown[] }) {
         {/* Horizontal Schedule Cards */}
         <div className="flex flex-col gap-4">
           {kajianList.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-neutral-300 bg-neutral-50/70 px-6 py-10 text-center">
-              <p className="text-sm font-semibold text-neutral-600">
-                Belum ada jadwal kajian mendatang.
-              </p>
-            </div>
+            <Card className="p-6 md:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 border-yimi-blue-600/20 bg-yimi-blue-50/35">
+              <div className="flex items-start gap-4 flex-1">
+                <div className="w-16 md:w-20 py-3 rounded-2xl bg-yimi-blue-600 text-white flex flex-col items-center justify-center text-center shrink-0">
+                  <Calendar className="w-5 h-5 mb-1 text-yimi-yellow-400" aria-hidden="true" />
+                  <span className="text-[11px] font-extrabold uppercase tracking-wider">
+                    Rutin
+                  </span>
+                </div>
+                <div className="flex flex-col gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Badge variant="blue" className="text-[10px]">
+                      Kajian Rutin Pekanan
+                    </Badge>
+                    <span className="text-xs text-neutral-600 font-medium">
+                      Terbuka Gratis untuk Umum (Ikhwan &amp; Akhwat)
+                    </span>
+                  </div>
+                  <h3 className="text-lg md:text-xl font-bold text-yimi-blue-800 leading-snug">
+                    Kajian Ilmiah Aqidah &amp; Fiqih Ibadah — Setiap Ahad Pekan ke-2 &amp; ke-4
+                  </h3>
+                  <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs md:text-sm text-neutral-700">
+                    <div className="flex items-center gap-1.5 font-semibold text-yimi-blue-800">
+                      <User className="w-4 h-4 shrink-0 text-yimi-green-700" aria-hidden="true" />
+                      <span>Ustadz Ahmad Tonarih Al-Atsary</span>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <Clock className="w-4 h-4 text-neutral-500 shrink-0" aria-hidden="true" />
+                      <span>Ba&apos;da Ashar (15.30 – 17.00 WIB)</span>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <MapPin className="w-4 h-4 text-neutral-500 shrink-0" aria-hidden="true" />
+                      <span>Sekretariat YIMI, {alamat || siteData.kontak.alamat}</span>
+                    </div>
+                  </div>
+                  <p className="text-xs text-neutral-600">
+                    Tema dan flyer edisi berikutnya akan diumumkan menjelang pelaksanaan. Hubungi pengurus untuk konfirmasi jadwal terbaru.
+                  </p>
+                </div>
+              </div>
+              <div className="w-full md:w-auto shrink-0">
+                <Button
+                  href={waKajianUrl}
+                  variant="outline"
+                  size="sm"
+                  className="w-full md:w-auto flex items-center justify-center gap-1.5 text-xs"
+                >
+                  <MessageCircle className="w-4 h-4" aria-hidden="true" />
+                  <span>Konfirmasi via WA</span>
+                </Button>
+              </div>
+            </Card>
           ) : (
           kajianList.slice(0, 4).map((item) => {
             const isToday = item.tanggal === todayStr;

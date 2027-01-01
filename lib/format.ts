@@ -9,16 +9,57 @@ export function formatRupiah(amount: number): string {
 }
 
 export function formatTanggal(dateString: string): string {
+  if (!dateString || !dateString.trim()) return '';
   try {
-    const date = new Date(dateString);
+    const normalized = /^\d{4}-\d{2}-\d{2}$/.test(dateString.trim())
+      ? `${dateString.trim()}T00:00:00+07:00`
+      : dateString;
+    const date = new Date(normalized);
+    if (Number.isNaN(date.getTime())) return dateString;
     return new Intl.DateTimeFormat('id-ID', {
       day: 'numeric',
       month: 'long',
       year: 'numeric',
+      timeZone: 'Asia/Jakarta',
     }).format(date);
   } catch {
     return dateString;
   }
+}
+
+/**
+ * Potong teks pada batas kata (tidak memotong di tengah kata).
+ */
+export function truncateWordBoundary(text: string, maxLength: number): string {
+  const clean = (text || '').trim().replace(/\s+/g, ' ');
+  if (!clean || clean.length <= maxLength) return clean;
+  const sliced = clean.slice(0, maxLength);
+  const lastSpace = sliced.lastIndexOf(' ');
+  const base = lastSpace > Math.floor(maxLength * 0.5) ? sliced.slice(0, lastSpace) : sliced;
+  return `${base.replace(/[.,;:\-–—]+$/, '').trim()}…`;
+}
+
+/**
+ * Format tampilan nomor WhatsApp Indonesia secara konsisten (mis. +62 812-1936-2077).
+ */
+export function formatWhatsAppDisplay(raw: string): string {
+  const digits = (raw || '').replace(/[^0-9]/g, '');
+  if (!digits) return raw || '';
+  const local = digits.startsWith('62')
+    ? digits.slice(2)
+    : digits.startsWith('0')
+      ? digits.slice(1)
+      : digits;
+  if (local.length === 11) {
+    return `+62 ${local.slice(0, 3)}-${local.slice(3, 7)}-${local.slice(7)}`;
+  }
+  if (local.length === 10) {
+    return `+62 ${local.slice(0, 3)}-${local.slice(3, 6)}-${local.slice(6)}`;
+  }
+  if (local.length === 12) {
+    return `+62 ${local.slice(0, 3)}-${local.slice(3, 7)}-${local.slice(7)}`;
+  }
+  return `+62 ${local}`;
 }
 
 export function formatPersen(current: number, target: number): number {

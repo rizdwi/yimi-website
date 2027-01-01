@@ -73,7 +73,7 @@ export async function GET() {
             hargaPerMeter,
             targetDana,
             terkumpul,
-            diperbaruiPada: campaignData.diperbarui_pada || new Date().toISOString().split('T')[0],
+            diperbaruiPada: campaignData.diperbarui_pada || landFallback.diperbaruiPada,
             paketWakaf,
             paketJudul,
             paketSubjudul,

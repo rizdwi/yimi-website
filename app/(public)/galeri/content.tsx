@@ -25,25 +25,27 @@ function GalleryPhotoCard({ photo, onSelect }: { photo: GalleryPhotoItemLocal; o
   const [imgSrc, setImgSrc] = useState(photo.gambar || FALLBACK_IMAGE);
 
   return (
-    <div
+    <button
+      type="button"
       onClick={onSelect}
-      className="group relative aspect-4/3 rounded-3xl overflow-hidden bg-neutral-200 cursor-pointer border border-neutral-200/80 shadow-xs"
+      aria-label={`Lihat foto ${photo.judul}`}
+      className="group relative block w-full text-left aspect-4/3 rounded-3xl overflow-hidden bg-neutral-200 cursor-pointer border border-neutral-200/80 shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yimi-blue-600 focus-visible:ring-offset-2"
     >
       <Image
         src={imgSrc}
         alt={photo.judul}
         fill
         onError={() => setImgSrc(FALLBACK_IMAGE)}
-        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+        sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 380px"
         loading="lazy"
         className="object-cover group-hover:scale-105 transition-transform duration-500"
       />
 
       {/* Overlay gradient */}
-      <div className="absolute inset-0 bg-gradient-to-t from-yimi-blue-800/90 via-yimi-blue-800/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-between p-6">
+      <div className="absolute inset-0 bg-gradient-to-t from-yimi-blue-800/90 via-yimi-blue-800/30 to-transparent opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-300 flex flex-col justify-between p-6">
         <div className="self-end">
           <span className="w-10 h-10 rounded-full bg-white/20 backdrop-blur-xs flex items-center justify-center text-white">
-            <Eye className="w-5 h-5" />
+            <Eye className="w-5 h-5" aria-hidden="true" />
           </span>
         </div>
 
@@ -56,7 +58,7 @@ function GalleryPhotoCard({ photo, onSelect }: { photo: GalleryPhotoItemLocal; o
           </h3>
         </div>
       </div>
-    </div>
+    </button>
   );
 }
 

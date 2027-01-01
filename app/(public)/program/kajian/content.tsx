@@ -4,8 +4,10 @@ import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import {
   BookOpen,
+  Calendar,
   Clock,
   MapPin,
+  MessageCircle,
   User,
   CalendarPlus,
   CheckCircle2,
@@ -21,13 +23,16 @@ import { Button } from '@/components/ui/Button';
 import { downloadIcsFile } from '@/lib/ics';
 import { KajianItem } from '@/lib/types';
 import { saringKajianAktif, tanggalHariIniWIB } from '@/lib/kajian';
+import { useSiteSettings } from '@/context/SiteSettingsContext';
 import kajianProgramData from '@/content/programs/kajian.json';
+import siteData from '@/content/site.json';
 
 export default function KajianProgramPage({
   initialKajian = [],
 }: {
   initialKajian?: KajianItem[];
 }) {
+  const { whatsapp, alamat } = useSiteSettings();
   const [programData, setProgramData] = useState({
     judul: kajianProgramData.judul,
     subjudul: kajianProgramData.subjudul,
@@ -37,6 +42,10 @@ export default function KajianProgramPage({
   const [kajianList, setKajianList] = useState<KajianItem[]>(initialKajian);
   const [activeFlyer, setActiveFlyer] = useState<{ url: string; tema: string } | null>(null);
   const todayStr = tanggalHariIniWIB();
+  const activeWa = (whatsapp || siteData.kontak.whatsapp).replace(/[^0-9]/g, '');
+  const waKajianUrl = `https://wa.me/${activeWa}?text=${encodeURIComponent(
+    'Assalamu’alaikum warahmatullah. Saya ingin menanyakan jadwal kajian sunnah terdekat di Sekretariat YIMI.'
+  )}`;
 
   useEffect(() => {
     if (!activeFlyer) return;
@@ -152,11 +161,57 @@ export default function KajianProgramPage({
 
           <div className="flex flex-col gap-5">
             {kajianList.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-neutral-300 bg-white px-6 py-12 text-center">
-                <p className="text-sm font-semibold text-neutral-600">
-                  Belum ada jadwal kajian mendatang.
-                </p>
-              </div>
+              <Card className="p-6 md:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 border-yimi-blue-600/20 bg-white">
+                <div className="flex items-start gap-4 flex-1">
+                  <div className="w-16 md:w-20 py-3 rounded-2xl bg-yimi-blue-600 text-white flex flex-col items-center justify-center text-center shrink-0">
+                    <Calendar className="w-5 h-5 mb-1 text-yimi-yellow-400" aria-hidden="true" />
+                    <span className="text-[11px] font-extrabold uppercase tracking-wider">
+                      Rutin
+                    </span>
+                  </div>
+                  <div className="flex flex-col gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Badge variant="blue" className="text-[10px]">
+                        Kajian Rutin Pekanan
+                      </Badge>
+                      <span className="text-xs text-neutral-600 font-medium">
+                        Terbuka Gratis untuk Umum (Ikhwan &amp; Akhwat)
+                      </span>
+                    </div>
+                    <h3 className="text-lg md:text-xl font-bold text-yimi-blue-800 leading-snug">
+                      Kajian Ilmiah Aqidah &amp; Fiqih Ibadah — Setiap Ahad Pekan ke-2 &amp; ke-4
+                    </h3>
+                    <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs md:text-sm text-neutral-700">
+                      <div className="flex items-center gap-1.5 font-semibold text-yimi-blue-800">
+                        <User className="w-4 h-4 shrink-0 text-yimi-green-700" aria-hidden="true" />
+                        <span>Ustadz Ahmad Tonarih Al-Atsary</span>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <Clock className="w-4 h-4 text-neutral-500 shrink-0" aria-hidden="true" />
+                        <span>Ba&apos;da Ashar (15.30 – 17.00 WIB)</span>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <MapPin className="w-4 h-4 text-neutral-500 shrink-0" aria-hidden="true" />
+                        <span>Sekretariat YIMI, {alamat || siteData.kontak.alamat}</span>
+                      </div>
+                    </div>
+                    <p className="text-xs text-neutral-600">
+                      Tema dan flyer edisi berikutnya akan diumumkan menjelang pelaksanaan. Hubungi pengurus via WhatsApp untuk konfirmasi jadwal terbaru.
+                    </p>
+                  </div>
+                </div>
+                <div className="w-full md:w-auto shrink-0">
+                  <Button
+                    href={waKajianUrl}
+                    variant="primary"
+                    size="sm"
+                    className="w-full md:w-auto flex items-center justify-center gap-1.5 text-xs"
+                  >
+                    <MessageCircle className="w-4 h-4" aria-hidden="true" />
+                    <span>Konfirmasi via WA</span>
+                  </Button>
+                </div>
+              </Card>
             ) : (
             kajianList.map((item) => {
               const isToday = item.tanggal === todayStr;
@@ -333,8 +388,17 @@ export default function KajianProgramPage({
 
         {/* Modal Lightbox Flyer Kajian */}
         {activeFlyer && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-xs">
-            <div className="relative max-w-lg w-full bg-white rounded-2xl overflow-hidden shadow-2xl border border-neutral-200 animate-in fade-in zoom-in-95 duration-150">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Flyer ${activeFlyer.tema}`}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-xs"
+            onClick={() => setActiveFlyer(null)}
+          >
+            <div
+              className="relative max-w-lg w-full bg-white rounded-2xl overflow-hidden shadow-2xl border border-neutral-200 animate-in fade-in zoom-in-95 duration-150"
+              onClick={(e) => e.stopPropagation()}
+            >
               <div className="flex items-center justify-between p-3.5 border-b border-neutral-100 bg-white">
                 <span className="text-xs font-bold text-neutral-800 line-clamp-1">
                   Flyer: {activeFlyer.tema}

@@ -243,6 +243,7 @@ export default function DynamicProgramContent({
                   src={program.gambar}
                   alt={program.judul}
                   fill
+                  sizes="(max-width: 1024px) 100vw, 760px"
                   className="object-cover"
                   priority
                 />

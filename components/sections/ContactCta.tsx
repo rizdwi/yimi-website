@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { Send, MessageCircle, Mail, CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { useSiteSettings } from '@/context/SiteSettingsContext';
+import { formatWhatsAppDisplay } from '@/lib/format';
 import siteData from '@/content/site.json';
 
 export function ContactCta() {
@@ -51,7 +52,9 @@ export function ContactCta() {
     }
   };
 
-  const activeWa = (whatsapp || siteData.kontak.whatsapp).replace(/[^0-9]/g, '');
+  const rawWa = whatsapp || siteData.kontak.whatsapp;
+  const activeWa = rawWa.replace(/[^0-9]/g, '');
+  const formattedWa = formatWhatsAppDisplay(rawWa);
   const activeEmail = email || siteData.kontak.email;
 
   const waPrefill = encodeURIComponent(
@@ -85,20 +88,20 @@ export function ContactCta() {
               Ingin Mengetahui Lebih Dekat Kegiatan YIMI?
             </h2>
 
-            <p className="text-base text-blue-100/80 leading-relaxed">
+            <p className="text-base text-blue-50/95 leading-relaxed">
               Tim sekretariat yayasan siap melayani pertanyaan seputar pendaftaran santri TK, jadwal kajian, titipan infaq Jumat Berkah, serta wakaf pembebasan lahan.
             </p>
 
             <div className="flex flex-col gap-4 pt-2">
               <div className="flex items-start gap-3">
                 <div className="w-10 h-10 rounded-xl bg-white/10 text-yimi-green-500 flex items-center justify-center shrink-0">
-                  <MessageCircle className="w-5 h-5" />
+                  <MessageCircle className="w-5 h-5" aria-hidden="true" />
                 </div>
                 <div>
                   <h3 className="text-sm font-bold text-white">
                     Layanan WhatsApp Pengurus
                   </h3>
-                  <p className="text-xs text-blue-200/70 mb-1">
+                  <p className="text-xs text-blue-100 mb-1">
                     Respons cepat di jam kerja (08.00 – 17.00 WIB)
                   </p>
                   <a
@@ -107,25 +110,25 @@ export function ContactCta() {
                     rel="noopener noreferrer"
                     className="text-sm font-bold text-yimi-green-500 hover:underline"
                   >
-                    {activeWa}
+                    {formattedWa}
                   </a>
                 </div>
               </div>
 
               <div className="flex items-start gap-3">
                 <div className="w-10 h-10 rounded-xl bg-white/10 text-yimi-green-500 flex items-center justify-center shrink-0">
-                  <Mail className="w-5 h-5" />
+                  <Mail className="w-5 h-5" aria-hidden="true" />
                 </div>
                 <div>
                   <h3 className="text-sm font-bold text-white">
                     Surat Elektronik
                   </h3>
-                  <p className="text-xs text-blue-200/70 mb-1">
+                  <p className="text-xs text-blue-100 mb-1">
                     Untuk urusan legalitas dan kerja sama resmi
                   </p>
                   <a
                     href={`mailto:${activeEmail}`}
-                    className="text-sm font-bold text-yimi-green-500 hover:underline"
+                    className="text-sm font-bold text-yimi-green-500 hover:underline break-all sm:break-normal"
                   >
                     {activeEmail}
                   </a>

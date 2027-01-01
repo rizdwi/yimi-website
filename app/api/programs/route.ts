@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { supabase } from '@/lib/supabase';
 import fallbackPrograms from '@/content/programs/index.json';
 import landFallback from '@/content/land-campaign.json';
-import { formatRupiah } from '@/lib/format';
+import { formatRupiah, truncateWordBoundary } from '@/lib/format';
 import { parsePagination, publicCacheHeaders } from '@/lib/security';
 
 export const dynamic = 'force-dynamic';
@@ -27,6 +27,28 @@ interface ProgramDbRow {
     target_usia?: string;
     [key: string]: unknown;
   };
+}
+
+const fallbackHighlightBySlug = new Map<string, string>(
+  (fallbackPrograms as Array<{ slug: string; highlight?: string }>)
+    .filter((p) => p.slug && p.highlight)
+    .map((p) => [p.slug, p.highlight as string])
+);
+
+function resolveProgramHighlight(
+  slug: string,
+  biayaLabel?: string,
+  ringkasan?: string
+): string {
+  if (typeof biayaLabel === 'string' && biayaLabel.trim()) {
+    return biayaLabel.trim();
+  }
+  const fallbackHighlight = fallbackHighlightBySlug.get(slug);
+  if (fallbackHighlight) return fallbackHighlight;
+  if (ringkasan && ringkasan.trim()) {
+    return truncateWordBoundary(ringkasan, 36);
+  }
+  return 'Program YIMI';
 }
 
 /**
@@ -120,7 +142,7 @@ export async function GET(req: NextRequest) {
         ikon: p.ikon || 'BookOpen',
         icon: p.ikon || 'BookOpen',
         gambar: p.gambar || '',
-        highlight: meta.biaya_label || p.ringkasan?.slice(0, 30) || 'Program YIMI',
+        highlight: resolveProgramHighlight(p.slug, meta.biaya_label, p.ringkasan),
         targetUsia: meta.target_usia || 'Semua Usia',
         tag: meta.kategori || 'Dakwah & Sosial',
         href,

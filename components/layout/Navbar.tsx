@@ -72,13 +72,13 @@ export function Navbar() {
             : 'bg-transparent'
         }`}
       >
-        <div className="max-w-[1200px] w-full mx-auto px-4 sm:px-5 md:px-8 flex items-center justify-between gap-3">
+        <div className="max-w-[1200px] w-full mx-auto px-3.5 sm:px-5 md:px-8 flex items-center justify-between gap-2 sm:gap-3">
           {/* Logo & Brand */}
           <Link
             href="/"
-            className="flex items-center gap-2.5 sm:gap-3 min-w-0 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yimi-green-500 rounded-lg"
+            className="flex items-center gap-2 sm:gap-3 min-w-0 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yimi-green-500 rounded-lg"
           >
-            <div className="relative w-10 h-10 sm:w-11 sm:h-11 shrink-0 transition-transform duration-200 group-hover:scale-105 flex items-center justify-center">
+            <div className="relative w-9 h-9 sm:w-11 sm:h-11 shrink-0 transition-transform duration-200 group-hover:scale-105 flex items-center justify-center">
               <Image
                 src={logoUrl}
                 alt={`Logo ${namaYayasan}`}
@@ -92,10 +92,10 @@ export function Navbar() {
               />
             </div>
             <div className="flex flex-col min-w-0">
-              <span className="font-extrabold text-base md:text-lg tracking-tight text-yimi-blue-800 leading-tight">
+              <span className="font-extrabold text-sm sm:text-base md:text-lg tracking-tight text-yimi-blue-800 leading-tight">
                 {singkatan}
               </span>
-              <span className="text-[10px] sm:text-[11px] font-semibold text-yimi-blue-700 tracking-wide uppercase truncate leading-tight">
+              <span className="text-[9px] sm:text-[11px] font-semibold text-yimi-blue-700 tracking-tight sm:tracking-wide uppercase leading-tight line-clamp-2 sm:whitespace-nowrap">
                 {namaYayasan}
               </span>
             </div>
@@ -133,7 +133,7 @@ export function Navbar() {
               size="sm"
               className="inline-flex items-center gap-1.5"
             >
-              <Heart className="w-4 h-4 fill-yimi-blue-800 text-yimi-blue-800" />
+              <Heart className="w-4 h-4 fill-yimi-blue-800 text-yimi-blue-800" aria-hidden="true" />
               <span>Donasi</span>
             </Button>
 
@@ -151,99 +151,99 @@ export function Navbar() {
         </div>
       </header>
 
-      {/* Mobile Drawer Navigation */}
+      {/* Mobile Drawer Navigation — hanya di-mount saat terbuka agar tidak menyisakan node dialog/link tersembunyi di DOM */}
       {isMobileOpen && (
-        <div
-          className="fixed inset-0 z-40 bg-black/40 backdrop-blur-xs lg:hidden transition-opacity"
-          onClick={() => setIsMobileOpen(false)}
-          aria-hidden="true"
-        />
-      )}
-
-      <div
-        className={`fixed top-0 right-0 bottom-0 w-[85%] max-w-[340px] z-50 bg-white shadow-2xl flex flex-col justify-between p-6 transition-transform duration-300 ease-out lg:hidden ${
-          isMobileOpen ? 'translate-x-0' : 'translate-x-full'
-        }`}
-        role="dialog"
-        aria-modal="true"
-        aria-label="Menu Navigasi Mobile"
-      >
-        <div className="flex flex-col">
-          {/* Mobile Header */}
-          <div className="flex items-center justify-between gap-2 pb-6 border-b border-neutral-100">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="relative w-9 h-9 shrink-0 flex items-center justify-center">
-                <Image
-                  src={logoUrl}
-                  alt={`Logo ${namaYayasan}`}
-                  width={36}
-                  height={36}
-                  // unoptimized: samakan dengan logo hero — file statis langsung.
-                  unoptimized
-                  className="w-full h-full object-contain"
-                />
-              </div>
-              <div className="flex flex-col min-w-0">
-                <span className="font-extrabold text-base text-yimi-blue-800 leading-tight">{singkatan}</span>
-                <span className="text-[10px] font-semibold text-yimi-blue-700 uppercase truncate leading-tight">
-                  {namaYayasan}
-                </span>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => setIsMobileOpen(false)}
-              className="min-w-[44px] min-h-[44px] shrink-0 flex items-center justify-center rounded-lg text-neutral-600 hover:bg-neutral-100 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yimi-green-500"
-              aria-label="Tutup Menu"
-            >
-              <X className="w-6 h-6" aria-hidden="true" />
-            </button>
-          </div>
-
-          {/* Navigation Links list */}
-          <nav className="flex flex-col gap-1.5 py-6" aria-label="Menu Mobile">
-            {navLinks.map((link) => {
-              const isActive =
-                link.href === '/'
-                  ? pathname === '/'
-                  : pathname.startsWith(link.href);
-
-              return (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  onClick={() => setIsMobileOpen(false)}
-                  className={`px-4 py-3 text-base font-semibold rounded-xl transition-all ${
-                    isActive
-                      ? 'bg-yimi-blue-50 text-yimi-blue-600 font-bold'
-                      : 'text-neutral-700 hover:bg-neutral-50'
-                  }`}
-                >
-                  {link.name}
-                </Link>
-              );
-            })}
-          </nav>
-        </div>
-
-        {/* Mobile Drawer Footer CTA */}
-        <div className="pt-6 border-t border-neutral-100 flex flex-col gap-3">
-          <Button
-            href="/donasi"
-            variant="secondary"
-            size="md"
-            className="w-full flex items-center justify-center gap-2"
+        <>
+          <div
+            className="fixed inset-0 z-40 bg-black/40 backdrop-blur-xs lg:hidden transition-opacity"
             onClick={() => setIsMobileOpen(false)}
-          >
-            <Heart className="w-4 h-4 fill-yimi-blue-800" />
-            <span>Infaq &amp; Donasi</span>
-          </Button>
+            aria-hidden="true"
+          />
 
-          <p className="text-xs text-center text-neutral-500">
-            Dakwah di atas Sunnah sesuai pemahaman Salafus Shalih
-          </p>
-        </div>
-      </div>
+          <div
+            className="fixed top-0 right-0 bottom-0 w-[85%] max-w-[340px] z-50 bg-white shadow-2xl flex flex-col justify-between p-6 lg:hidden"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Menu Navigasi Mobile"
+          >
+            <div className="flex flex-col">
+              {/* Mobile Header */}
+              <div className="flex items-center justify-between gap-2 pb-6 border-b border-neutral-100">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="relative w-9 h-9 shrink-0 flex items-center justify-center">
+                    <Image
+                      src={logoUrl}
+                      alt={`Logo ${namaYayasan}`}
+                      width={36}
+                      height={36}
+                      // unoptimized: samakan dengan logo hero — file statis langsung.
+                      unoptimized
+                      className="w-full h-full object-contain"
+                    />
+                  </div>
+                  <div className="flex flex-col min-w-0">
+                    <span className="font-extrabold text-base text-yimi-blue-800 leading-tight">{singkatan}</span>
+                    <span className="text-[10px] font-semibold text-yimi-blue-700 uppercase leading-tight">
+                      {namaYayasan}
+                    </span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsMobileOpen(false)}
+                  className="min-w-[44px] min-h-[44px] shrink-0 flex items-center justify-center rounded-lg text-neutral-600 hover:bg-neutral-100 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yimi-green-500"
+                  aria-label="Tutup Menu"
+                >
+                  <X className="w-6 h-6" aria-hidden="true" />
+                </button>
+              </div>
+
+              {/* Navigation Links list */}
+              <nav className="flex flex-col gap-1.5 py-6" aria-label="Menu Mobile">
+                {navLinks.map((link) => {
+                  const isActive =
+                    link.href === '/'
+                      ? pathname === '/'
+                      : pathname.startsWith(link.href);
+
+                  return (
+                    <Link
+                      key={link.href}
+                      href={link.href}
+                      onClick={() => setIsMobileOpen(false)}
+                      className={`px-4 py-3 text-base font-semibold rounded-xl transition-all ${
+                        isActive
+                          ? 'bg-yimi-blue-50 text-yimi-blue-600 font-bold'
+                          : 'text-neutral-700 hover:bg-neutral-50'
+                      }`}
+                    >
+                      {link.name}
+                    </Link>
+                  );
+                })}
+              </nav>
+            </div>
+
+            {/* Mobile Drawer Footer CTA */}
+            <div className="pt-6 border-t border-neutral-100 flex flex-col gap-3">
+              <Button
+                href="/donasi"
+                variant="secondary"
+                size="md"
+                className="w-full flex items-center justify-center gap-2"
+                onClick={() => setIsMobileOpen(false)}
+              >
+                <Heart className="w-4 h-4 fill-yimi-blue-800" aria-hidden="true" />
+                <span>Infaq &amp; Donasi</span>
+              </Button>
+
+              <p className="text-xs text-center text-neutral-500">
+                Dakwah di atas Sunnah sesuai pemahaman Salafus Shalih
+              </p>
+            </div>
+          </div>
+        </>
+      )}
     </>
   );
 }

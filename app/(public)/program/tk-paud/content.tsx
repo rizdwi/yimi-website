@@ -451,12 +451,12 @@ export default function TkPaudPage() {
           </div>
           <Button
             href={waUrl}
-            variant="white"
+            variant="secondary"
             size="lg"
-            className="shrink-0 flex items-center gap-2 shadow-lg !text-yimi-blue-800 font-bold"
+            className="shrink-0 flex items-center gap-2 shadow-lg font-extrabold"
           >
             <span>Daftar Sekarang</span>
-            <ArrowRight className="w-4 h-4" />
+            <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </Button>
         </div>
       </section>
